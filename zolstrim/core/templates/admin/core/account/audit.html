@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p>Ouvre la page « Gestion des appareils » du compte dans ton navigateur, selectionne tout (Ctrl+A), copie, puis colle le texte ci-dessous.</p>
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Analyser">
+</form>
+{% endblock %}

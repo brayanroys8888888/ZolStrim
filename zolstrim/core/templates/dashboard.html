@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="fr">
+{% load static %}
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zolstrim — Dashboard Admin</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'portal/img/zolstrim-icon.svg' %}">
+<link rel="stylesheet" href="{% static 'portal/fontawesome/css/all.min.css' %}">
+<link rel="stylesheet" href="{% static 'portal/dashboard.css' %}?v=2">
+<!-- Chart.js via CDN (accepté car admin interne) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+
+<div class="db-layout">
+
+  <!-- ====================================================== SIDEBAR -->
+  <aside class="db-sidebar" id="sidebar">
+    <div class="db-sidebar-logo">
+      <img src="{% static 'portal/img/zolstrim-icon.svg' %}" alt="zolstrim" style="width:28px;height:34px;flex:none">
+      <span class="db-sidebar-logo-text">zolstr<span style="position:relative;display:inline-block">ı<span style="position:absolute;top:2px;left:50%;transform:translateX(-50%);width:4.5px;height:4.5px;border-radius:50%;background:#E91E63"></span></span>m</span>
+    </div>
+
+    <nav class="db-nav">
+      <div class="db-nav-section">Principal</div>
+      <button class="db-nav-item active" data-section="dash">
+        <i class="fa-solid fa-gauge-high"></i> Tableau de bord
+      </button>
+
+      <div class="db-nav-section">Catalogue</div>
+      <button class="db-nav-item" data-section="services">
+        <i class="fa-solid fa-layer-group"></i> Services &amp; Plans
+      </button>
+      <button class="db-nav-item" data-section="accounts">
+        <i class="fa-solid fa-server"></i> Comptes &amp; Profils
+      </button>
+      <button class="db-nav-item" data-section="offers">
+        <i class="fa-solid fa-tag"></i> Offres
+      </button>
+      <button class="db-nav-item" data-section="trending">
+        <i class="fa-solid fa-fire"></i> Tendances
+      </button>
+
+      <div class="db-nav-section">Clients</div>
+      <button class="db-nav-item" data-section="clients">
+        <i class="fa-solid fa-users"></i> Clients
+      </button>
+
+      <div class="db-nav-section">Finance</div>
+      <button class="db-nav-item" data-section="payments">
+        <i class="fa-solid fa-money-bill-wave"></i> Paiements
+        <span class="db-nav-badge" id="pending-badge" style="display:none">0</span>
+      </button>
+      <button class="db-nav-item" data-section="accounting">
+        <i class="fa-solid fa-calculator"></i> Comptabilité
+      </button>
+      <button class="db-nav-item" data-section="gateway">
+        <i class="fa-solid fa-network-wired"></i> Passerelles
+      </button>
+
+      <div class="db-nav-section">Système</div>
+      <button class="db-nav-item" onclick="window.open('{% url 'admin:index' %}','_blank')">
+        <i class="fa-solid fa-screwdriver-wrench"></i> Admin Django
+        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;margin-left:auto;opacity:.5"></i>
+      </button>
+    </nav>
+
+    <div class="db-sidebar-footer">
+      <strong>{{ request.user.username }}</strong>
+      <a href="/admin/logout/" style="color:rgba(255,255,255,.45);font-size:12px;">
+        <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+      </a>
+    </div>
+  </aside>
+
+  <!-- ====================================================== TOPBAR -->
+  <header class="db-topbar">
+    <button class="db-menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+    <span class="db-topbar-title" id="topbar-title">Tableau de bord</span>
+    <button class="db-topbar-btn" onclick="location.reload()"><i class="fa-solid fa-rotate-right"></i> Actualiser</button>
+    <button class="db-topbar-btn accent" id="topbar-add-btn" style="display:none" onclick="openAddModal()">
+      <i class="fa-solid fa-plus"></i> <span id="topbar-add-label">Ajouter</span>
+    </button>
+  </header>
+
+  <!-- ====================================================== MAIN -->
+  <main class="db-main">
+
+    <!-- ============================================= DASHBOARD -->
+    <section class="db-section active" id="section-dash">
+
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="db-loader"><div class="db-spinner"></div> Chargement...</div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Revenus vs Dépenses mensuels -->
+        <div class="db-card">
+          <div class="db-card-header">
+            <div class="db-card-title"><i class="fa-solid fa-chart-bar"></i> Revenus vs Dépenses (6 mois)</div>
+          </div>
+          <div class="db-card-body">
+            <div class="chart-container"><canvas id="chart-revenue"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Répartition abonnements -->
+        <div class="db-card">
+          <div class="db-card-header">
+            <div class="db-card-title"><i class="fa-solid fa-chart-pie"></i> Abonnements actifs</div>
+          </div>
+          <div class="db-card-body">
+            <div class="chart-container"><canvas id="chart-subs"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px" class="dash-lower">
+        <!-- Paiements récents -->
+        <div class="db-card">
+          <div class="db-card-header">
+            <div class="db-card-title"><i class="fa-solid fa-clock-rotate-left"></i> Paiements récents</div>
+          </div>
+          <div class="db-table-wrap">
+            <table class="db-table" id="dash-payments-table">
+              <thead><tr><th>Client</th><th>Montant</th><th>Provider</th><th>Statut</th></tr></thead>
+              <tbody><tr><td colspan="4" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Nouveaux clients -->
+        <div class="db-card">
+          <div class="db-card-header">
+            <div class="db-card-title"><i class="fa-solid fa-user-plus"></i> Nouveaux clients</div>
+          </div>
+          <div class="db-table-wrap">
+            <table class="db-table" id="dash-clients-table">
+              <thead><tr><th>Nom</th><th>Email</th><th>Statut</th></tr></thead>
+              <tbody><tr><td colspan="3" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================= SERVICES -->
+    <section class="db-section" id="section-services">
+      <div class="db-card" style="margin-bottom:20px">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-layer-group"></i> Services</div>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="services-table">
+            <thead><tr><th>#</th><th>Nom</th><th>Actif</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="4" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-list-ol"></i> Plans</div>
+          <button class="btn btn-primary btn-sm" onclick="addPlanModal()"><i class="fa-solid fa-plus"></i> Nouveau plan</button>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="plans-table">
+            <thead><tr><th>#</th><th>Service</th><th>Plan</th><th>Prix USD</th><th>Écrans</th><th>Profils</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="7" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================= ACCOUNTS -->
+    <section class="db-section" id="section-accounts">
+      <div class="db-filter-bar">
+        <div class="db-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input class="db-input" id="accounts-search" placeholder="Filtrer par service...">
+        </div>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-server"></i> Comptes</div>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="accounts-table">
+            <thead><tr><th>#</th><th>Service</th><th>Plan</th><th>Email</th><th>Statut</th><th>Rotation due</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="7" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================= OFFERS -->
+    <section class="db-section" id="section-offers">
+      <div class="db-card">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-tag"></i> Offres</div>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="offers-table">
+            <thead><tr><th>#</th><th>Titre</th><th>Type</th><th>Prix FCFA</th><th>Badge</th><th>Ordre</th><th>Actif</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="8" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================= TRENDING -->
+    <section class="db-section" id="section-trending">
+      <div class="db-card">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-fire"></i> Tendances du moment</div>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="trending-table">
+            <thead><tr><th>Rang</th><th>Affiche</th><th>Titre</th><th>Catégorie</th><th>Plateforme</th><th>Badge</th><th>Actif</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="8" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================= CLIENTS -->
+    <section class="db-section" id="section-clients">
+      <div class="db-filter-bar">
+        <div class="db-search" style="max-width:320px">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input class="db-input" id="clients-search" placeholder="Nom, email, téléphone...">
+        </div>
+        <select class="db-input db-select" id="clients-status" style="width:auto">
+          <option value="">Tous les statuts</option>
+          <option value="active">Actif</option>
+          <option value="suspended">Suspendu</option>
+          <option value="banned">Banni</option>
+        </select>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-users"></i> Clients</div>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="clients-table">
+            <thead><tr><th>#</th><th>Nom</th><th>Email</th><th>WhatsApp</th><th>Abos actifs</th><th>Total payé</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="8" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="db-pagination" id="clients-pagination"></div>
+      </div>
+    </section>
+
+    <!-- ============================================= PAYMENTS -->
+    <section class="db-section" id="section-payments">
+      <div class="db-filter-bar">
+        <select class="db-input db-select" id="pay-status" style="width:auto">
+          <option value="">Tous les statuts</option>
+          <option value="pending">En attente</option>
+          <option value="success">Réussi</option>
+          <option value="failed">Échoué</option>
+          <option value="cancelled">Annulé</option>
+        </select>
+        <select class="db-input db-select" id="pay-provider" style="width:auto">
+          <option value="">Tous les providers</option>
+          <option value="fapshi">Fapshi</option>
+          <option value="saspay">SasPay</option>
+          <option value="notchpay">NotchPay</option>
+        </select>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-money-bill-wave"></i> Historique des paiements</div>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="payments-table">
+            <thead><tr><th>#</th><th>Client</th><th>Montant</th><th>Provider</th><th>Référence</th><th>Statut</th><th>Date</th></tr></thead>
+            <tbody><tr><td colspan="7" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="db-pagination" id="payments-pagination"></div>
+      </div>
+    </section>
+
+    <!-- ============================================= ACCOUNTING -->
+    <section class="db-section" id="section-accounting">
+      <div class="kpi-grid" id="acc-kpi-grid" style="margin-bottom:20px">
+        <div class="db-loader"><div class="db-spinner"></div> Chargement...</div>
+      </div>
+
+      <div class="db-card" style="margin-bottom:20px">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-calendar-days"></i> Bilan mensuel (12 derniers mois)</div>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="acc-monthly-table">
+            <thead><tr><th>Mois</th><th>Revenus</th><th>Dépenses services</th><th>Remboursements</th><th>Revenu net</th></tr></thead>
+            <tbody><tr><td colspan="5" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="db-card">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-receipt"></i> Dépenses services (Achats de comptes)</div>
+          <button class="btn btn-primary btn-sm" onclick="addPurchaseModal()"><i class="fa-solid fa-plus"></i> Ajouter une dépense</button>
+        </div>
+        <div class="db-table-wrap">
+          <table class="db-table" id="acc-purchases-table">
+            <thead><tr><th>Date</th><th>Compte / Service</th><th>Montant USD</th><th>Taux</th><th>Montant FCFA</th><th>Note</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="7" class="db-loader"><div class="db-spinner"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================= GATEWAY -->
+    <section class="db-section" id="section-gateway">
+      <div class="dash-grid" style="grid-template-columns:1fr 1fr">
+        <div class="db-card">
+          <div class="db-card-header">
+            <div class="db-card-title"><i class="fa-solid fa-route"></i> Routage des opérateurs (Switch dynamique)</div>
+            <button class="btn btn-secondary btn-sm" onclick="loadGateway()"><i class="fa-solid fa-rotate-right"></i> Tester</button>
+          </div>
+          <div class="db-card-body" id="gateway-routing">
+            <div class="db-loader"><div class="db-spinner"></div></div>
+          </div>
+        </div>
+
+        <div class="db-card">
+          <div class="db-card-header">
+            <div class="db-card-title"><i class="fa-solid fa-triangle-exclamation"></i> Webhooks en erreur</div>
+          </div>
+          <div class="db-card-body" id="gateway-webhooks">
+            <div class="db-loader"><div class="db-spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="db-card" style="margin-top:20px">
+        <div class="db-card-header">
+          <div class="db-card-title"><i class="fa-solid fa-shield-halved"></i> État des agrégateurs &amp; Sécurité des clés</div>
+        </div>
+        <div class="db-card-body">
+          <p style="font-size:13px;color:var(--ink-light);margin-bottom:12px">
+            Vous pouvez basculer l'agrégateur actif par opérateur ci-dessus à tout moment. Les clés API et secrets
+            webhook restent strictement stockés côté serveur dans <code>.env</code> et ne sont jamais exposés ici.
+          </p>
+          <div id="gateway-env-info" style="font-size:13px;background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+            Chargement...
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /db-main -->
+</div><!-- /db-layout -->
+
+<!-- ======================================================= MODALS -->
+
+<!-- Generic modal -->
+<div class="db-modal-overlay" id="modal-overlay">
+  <div class="db-modal" id="modal-box">
+    <div class="db-modal-header">
+      <div class="db-modal-title" id="modal-title"><i class="fa-solid fa-pen"></i> <span>Édition</span></div>
+      <button class="db-modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="db-modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Client detail modal -->
+<div class="db-modal-overlay" id="client-modal">
+  <div class="db-modal" style="max-width:760px">
+    <div class="db-modal-header">
+      <div class="db-modal-title" id="client-modal-title"><i class="fa-solid fa-user"></i> <span>Détail client</span></div>
+      <button class="db-modal-close" onclick="closeClientModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="db-modal-body" id="client-modal-body">
+      <div class="db-loader"><div class="db-spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Account detail modal (profils) -->
+<div class="db-modal-overlay" id="account-modal">
+  <div class="db-modal" style="max-width:700px">
+    <div class="db-modal-header">
+      <div class="db-modal-title"><i class="fa-solid fa-server"></i> <span id="account-modal-title">Compte</span></div>
+      <button class="db-modal-close" onclick="document.getElementById('account-modal').classList.remove('open')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="db-modal-body" id="account-modal-body">
+      <div class="db-loader"><div class="db-spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="db-toast-container" id="toasts"></div>
+
+<script>
+/* ================================================================
+   ZOLSTRIM — Dashboard Admin JS
+   ================================================================ */
+
+const API = '/api/admin2';
+let _charts = {};
+
+// ---------------------------------------------------------------- Auth headers
+function headers() {
+  return {
+    'Content-Type': 'application/json',
+    'X-CSRFToken': getCookie('csrftoken'),
+  };
+}
+
+function getCookie(name) {
+  const m = document.cookie.match(new RegExp('(?:^|;) *' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
+// ---------------------------------------------------------------- Fetch helper
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, {
+    headers: headers(),
+    credentials: 'same-origin',
+    ...opts,
+  });
+  if (!r.ok) {
+    let msg = r.statusText;
+    try {
+      const j = await r.json();
+      msg = j.detail || j.error || JSON.stringify(j);
+    } catch {}
+    throw new Error(msg);
+  }
+  if (r.status === 204) return null;
+  return r.json();
+}
+
+// ---------------------------------------------------------------- Toast
+function toast(msg, type = 'info') {
+  const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', info: 'fa-circle-info' };
+  const el = document.createElement('div');
+  el.className = `db-toast ${type}`;
+  el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ---------------------------------------------------------------- Format
+function fmt(n) { return Number(n).toLocaleString('fr-FR') + ' FCFA'; }
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' });
+}
+function statusBadge(s) {
+  const map = {
+    success: 'badge-success', active: 'badge-success',
+    pending: 'badge-warning', suspended: 'badge-warning',
+    failed: 'badge-danger', banned: 'badge-danger', cancelled: 'badge-danger',
+    inactive: 'badge-neutral', expired: 'badge-neutral',
+  };
+  return `<span class="badge ${map[s] || 'badge-neutral'}">${s}</span>`;
+}
+function yesNo(v) {
+  return v ? '<span class="badge badge-success"><i class="fa-solid fa-check"></i></span>'
+           : '<span class="badge badge-neutral"><i class="fa-solid fa-xmark"></i></span>';
+}
+
+// ---------------------------------------------------------------- Navigation
+const sections = {
+  dash:     { title: 'Tableau de bord',    addLabel: null },
+  services: { title: 'Services & Plans',   addLabel: 'Ajouter' },
+  accounts: { title: 'Comptes & Profils',  addLabel: 'Ajouter un compte' },
+  offers:   { title: 'Offres',             addLabel: 'Nouvelle offre' },
+  trending: { title: 'Tendances',          addLabel: 'Ajouter une tendance' },
+  clients:    { title: 'Clients',            addLabel: null },
+  payments:   { title: 'Paiements',          addLabel: null },
+  accounting: { title: 'Comptabilité',       addLabel: 'Ajouter une dépense' },
+  gateway:    { title: 'Passerelles',        addLabel: null },
+};
+
+let currentSection = 'dash';
+
+function navigate(name) {
+  currentSection = name;
+  document.querySelectorAll('.db-nav-item').forEach(b => b.classList.toggle('active', b.dataset.section === name));
+  document.querySelectorAll('.db-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.getElementById('topbar-title').textContent = sections[name]?.title || name;
+  const addBtn = document.getElementById('topbar-add-btn');
+  const lbl = sections[name]?.addLabel;
+  if (lbl) {
+    addBtn.style.display = '';
+    document.getElementById('topbar-add-label').textContent = lbl;
+  } else {
+    addBtn.style.display = 'none';
+  }
+  loaders[name]?.();
+}
+
+document.querySelectorAll('.db-nav-item[data-section]').forEach(btn => {
+  btn.addEventListener('click', () => navigate(btn.dataset.section));
+});
+document.getElementById('menuToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+// ---------------------------------------------------------------- Modal helpers
+function openModal(title, bodyHtml, icon = 'fa-pen') {
+  document.querySelector('#modal-title i').className = `fa-solid ${icon}`;
+  document.querySelector('#modal-title span').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function closeClientModal() {
+  document.getElementById('client-modal').classList.remove('open');
+}
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+document.getElementById('client-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeClientModal();
+});
+document.getElementById('account-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) document.getElementById('account-modal').classList.remove('open');
+});
+
+// ================================================================ DASHBOARD
+async function loadDash() {
+  try {
+    const d = await api('/stats/');
+
+    // KPIs
+    const kpis = d.kpis;
+    const trend = kpis.revenue_month_fcfa >= kpis.revenue_prev_month_fcfa;
+    const pct = kpis.revenue_prev_month_fcfa
+      ? Math.round((kpis.revenue_month_fcfa - kpis.revenue_prev_month_fcfa) / kpis.revenue_prev_month_fcfa * 100)
+      : 0;
+
+    document.getElementById('kpi-grid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div>
+          <div class="kpi-label">Revenus ce mois</div>
+          <div class="kpi-value">${fmt(kpis.revenue_month_fcfa)}</div>
+          <div class="kpi-sub ${trend ? 'up' : 'down'}">
+            <i class="fa-solid fa-arrow-${trend ? 'up' : 'down'}"></i> ${Math.abs(pct)}% vs mois dernier
+          </div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="fa-solid fa-receipt"></i></div>
+        <div>
+          <div class="kpi-label">Dépenses services (ce mois)</div>
+          <div class="kpi-value">${fmt(kpis.cost_month_fcfa)}</div>
+          <div class="kpi-sub">Remboursements : ${fmt(kpis.refunds_month_fcfa)}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fa-solid fa-coins"></i></div>
+        <div>
+          <div class="kpi-label">Revenu net ce mois</div>
+          <div class="kpi-value">${fmt(kpis.margin_month_fcfa)}</div>
+          <div class="kpi-sub">Revenus − dépenses − remb.</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="fa-solid fa-tv"></i></div>
+        <div>
+          <div class="kpi-label">Abonnements actifs</div>
+          <div class="kpi-value">${kpis.active_subscriptions}</div>
+          <div class="kpi-sub">En cours</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <div class="kpi-label">Clients total</div>
+          <div class="kpi-value">${kpis.total_clients}</div>
+          <div class="kpi-sub"><i class="fa-solid fa-user-plus"></i> +${kpis.new_clients_month} ce mois</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="fa-solid fa-clock"></i></div>
+        <div>
+          <div class="kpi-label">Paiements en attente</div>
+          <div class="kpi-value">${kpis.pending_payments}</div>
+          <div class="kpi-sub">À vérifier</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <div>
+          <div class="kpi-label">Revenu total cumulé</div>
+          <div class="kpi-value">${fmt(kpis.revenue_total_fcfa)}</div>
+          <div class="kpi-sub">Depuis le début</div>
+        </div>
+      </div>
+    `;
+
+    // Badge paiements en attente
+    const badge = document.getElementById('pending-badge');
+    if (kpis.pending_payments > 0) {
+      badge.textContent = kpis.pending_payments;
+      badge.style.display = '';
+    } else {
+      badge.style.display = 'none';
+    }
+
+    // Chart revenus vs dépenses
+    const revCtx = document.getElementById('chart-revenue').getContext('2d');
+    if (_charts.revenue) _charts.revenue.destroy();
+    _charts.revenue = new Chart(revCtx, {
+      type: 'bar',
+      data: {
+        labels: d.monthly_trend.map(x => x.month),
+        datasets: [
+          {
+            label: 'Revenus FCFA',
+            data: d.monthly_trend.map(x => x.revenue_fcfa),
+            backgroundColor: 'rgba(216,27,96,.25)',
+            borderColor: '#D81B60',
+            borderWidth: 2,
+            borderRadius: 6,
+          },
+          {
+            label: 'Dépenses FCFA',
+            data: d.monthly_trend.map(x => x.expenses_fcfa || 0),
+            backgroundColor: 'rgba(245,158,11,.25)',
+            borderColor: '#f59e0b',
+            borderWidth: 2,
+            borderRadius: 6,
+          },
+          {
+            label: 'Revenu net FCFA',
+            data: d.monthly_trend.map(x => x.net_fcfa ?? x.revenue_fcfa),
+            backgroundColor: 'rgba(34,197,94,.25)',
+            borderColor: '#22c55e',
+            borderWidth: 2,
+            borderRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: true, position: 'bottom', labels: { font: { size: 11 } } } },
+        scales: { y: { beginAtZero: true, grid: { color: '#f0eef8' } }, x: { grid: { display: false } } },
+      },
+    });
+
+    // Chart abonnements par service
+    const subsCtx = document.getElementById('chart-subs').getContext('2d');
+    if (_charts.subs) _charts.subs.destroy();
+    if (d.subs_by_service.length) {
+      const palette = ['#D81B60','#3b82f6','#22c55e','#f59e0b','#8b5cf6','#ec4899'];
+      _charts.subs = new Chart(subsCtx, {
+        type: 'doughnut',
+        data: {
+          labels: d.subs_by_service.map(x => x.service),
+          datasets: [{
+            data: d.subs_by_service.map(x => x.count),
+            backgroundColor: d.subs_by_service.map((_, i) => palette[i % palette.length]),
+            borderWidth: 2, borderColor: '#fff',
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } } },
+          cutout: '65%',
+        },
+      });
+    } else {
+      document.getElementById('chart-subs').parentElement.innerHTML = '<div class="db-empty"><i class="fa-solid fa-chart-pie"></i><p>Aucune donnée</p></div>';
+    }
+
+    // Table paiements récents
+    const ptbody = document.querySelector('#dash-payments-table tbody');
+    ptbody.innerHTML = d.recent_payments.length
+      ? d.recent_payments.map(p => `
+          <tr>
+            <td>${p.client}</td>
+            <td>${fmt(p.amount_fcfa)}</td>
+            <td><span class="badge badge-info">${p.provider}</span></td>
+            <td>${statusBadge(p.status)}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="4" class="db-empty"><i class="fa-solid fa-inbox"></i><p>Aucun paiement</p></td></tr>';
+
+    // Table nouveaux clients
+    const ctbody = document.querySelector('#dash-clients-table tbody');
+    ctbody.innerHTML = d.recent_clients.length
+      ? d.recent_clients.map(c => `
+          <tr>
+            <td>${c.full_name}</td>
+            <td style="font-size:12px;color:var(--ink-light)">${c.email}</td>
+            <td>${statusBadge(c.status)}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="3" class="db-empty"><i class="fa-solid fa-inbox"></i><p>Aucun client</p></td></tr>';
+
+  } catch (e) {
+    toast('Erreur chargement dashboard : ' + e.message, 'error');
+  }
+}
+
+// ================================================================ SERVICES & PLANS
+let _services = [];
+let _plans = [];
+
+async function loadServices() {
+  try {
+    const [svcs, plans] = await Promise.all([api('/services/'), api('/plans/')]);
+    _services = svcs;
+    _plans = plans;
+
+    // Services table
+    const sb = document.querySelector('#services-table tbody');
+    sb.innerHTML = svcs.length
+      ? svcs.map(s => `
+          <tr>
+            <td class="mono">${s.id}</td>
+            <td><strong>${s.name}</strong></td>
+            <td>${yesNo(s.is_active)}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm btn-icon" onclick='editService(${JSON.stringify(s)})'><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deleteService(${s.id},'${s.name}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`).join('')
+      : '<tr><td colspan="4" class="db-empty"><i class="fa-solid fa-layer-group"></i><p>Aucun service</p></td></tr>';
+
+    // Plans table
+    const pb = document.querySelector('#plans-table tbody');
+    pb.innerHTML = plans.length
+      ? plans.map(p => `
+          <tr>
+            <td class="mono">${p.id}</td>
+            <td>${p.service_name}</td>
+            <td>${p.name}</td>
+            <td>$${p.price_usd}</td>
+            <td>${p.max_streams}</td>
+            <td>${p.max_profiles}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm btn-icon" onclick='editPlan(${JSON.stringify(p)})'><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deletePlan(${p.id},'${p.name}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`).join('')
+      : '<tr><td colspan="7" class="db-empty"><i class="fa-solid fa-list-ol"></i><p>Aucun plan</p></td></tr>';
+  } catch (e) {
+    toast('Erreur services : ' + e.message, 'error');
+  }
+}
+
+function openAddModal() {
+  const fns = {
+    services: addServiceModal, accounts: addAccountModal,
+    offers: addOfferModal, trending: addTrendingModal,
+    accounting: addPurchaseModal,
+  };
+  fns[currentSection]?.();
+}
+
+function addServiceModal() {
+  openModal('Nouveau service', `
+    <form id="form-service" class="db-form-grid" onsubmit="submitService(event,null)">
+      <div class="db-field"><label>Nom</label><input class="db-input" name="name" required placeholder="ex. Crunchyroll"></div>
+      <div class="db-field" style="justify-content:flex-end;padding-top:20px">
+        <label class="db-toggle"><input type="checkbox" name="is_active" checked><span class="db-toggle-slider"></span></label>
+        <span style="font-size:12px;color:var(--ink-light);margin-top:4px">Actif</span>
+      </div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Créer</button>
+      </div>
+    </form>`, 'fa-layer-group');
+}
+
+function editService(s) {
+  openModal('Modifier le service', `
+    <form class="db-form-grid" onsubmit="submitService(event,${s.id})">
+      <div class="db-field"><label>Nom</label><input class="db-input" name="name" value="${s.name}" required></div>
+      <div class="db-field" style="justify-content:flex-end;padding-top:20px">
+        <label class="db-toggle"><input type="checkbox" name="is_active" ${s.is_active?'checked':''}><span class="db-toggle-slider"></span></label>
+        <span style="font-size:12px;color:var(--ink-light);margin-top:4px">Actif</span>
+      </div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Enregistrer</button>
+      </div>
+    </form>`, 'fa-pen');
+}
+
+async function submitService(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = { name: fd.get('name'), is_active: fd.has('is_active') };
+  try {
+    if (id) await api(`/services/${id}/`, { method: 'PATCH', body: JSON.stringify(body) });
+    else     await api('/services/', { method: 'POST', body: JSON.stringify(body) });
+    toast(id ? 'Service mis à jour' : 'Service créé', 'success');
+    closeModal(); loadServices();
+  } catch (err) { toast('Erreur : ' + err.message, 'error'); }
+}
+
+async function deleteService(id, name) {
+  if (!confirm(`Supprimer le service "${name}" ?`)) return;
+  try {
+    await api(`/services/${id}/`, { method: 'DELETE' });
+    toast('Service supprimé', 'success');
+    loadServices();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function addPlanModal() {
+  if (!_services.length) { toast('Crée d’abord un service', 'error'); return; }
+  const opts = _services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  openModal('Nouveau plan', `
+    <form class="db-form-grid" onsubmit="submitPlan(event,null)">
+      <div class="db-field"><label>Service</label><select class="db-input db-select" name="service" required>${opts}</select></div>
+      <div class="db-field"><label>Nom du plan</label><input class="db-input" name="name" required placeholder="ex. Mega Fan"></div>
+      <div class="db-field"><label>Prix USD</label><input class="db-input" type="number" step=".01" min="0" name="price_usd" required placeholder="9.99"></div>
+      <div class="db-field"><label>Écrans simultanés</label><input class="db-input" type="number" min="1" name="max_streams" value="4" required></div>
+      <div class="db-field"><label>Profils max</label><input class="db-input" type="number" min="1" name="max_profiles" value="5" required></div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Créer</button>
+      </div>
+    </form>`, 'fa-list-ol');
+}
+
+function editPlan(p) {
+  const opts = _services.map(s => `<option value="${s.id}" ${s.id===p.service?'selected':''}>${s.name}</option>`).join('');
+  openModal('Modifier le plan', `
+    <form class="db-form-grid" onsubmit="submitPlan(event,${p.id})">
+      <div class="db-field"><label>Service</label><select class="db-input db-select" name="service">${opts}</select></div>
+      <div class="db-field"><label>Nom du plan</label><input class="db-input" name="name" value="${p.name}" required></div>
+      <div class="db-field"><label>Prix USD</label><input class="db-input" type="number" step=".01" name="price_usd" value="${p.price_usd}" required></div>
+      <div class="db-field"><label>Écrans simultanés</label><input class="db-input" type="number" name="max_streams" value="${p.max_streams}" required></div>
+      <div class="db-field"><label>Profils max</label><input class="db-input" type="number" name="max_profiles" value="${p.max_profiles}" required></div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Enregistrer</button>
+      </div>
+    </form>`, 'fa-pen');
+}
+
+async function submitPlan(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = {
+    service: parseInt(fd.get('service')), name: fd.get('name'),
+    price_usd: parseFloat(fd.get('price_usd')),
+    max_streams: parseInt(fd.get('max_streams')),
+    max_profiles: parseInt(fd.get('max_profiles')),
+  };
+  try {
+    if (id) await api(`/plans/${id}/`, { method: 'PATCH', body: JSON.stringify(body) });
+    else     await api('/plans/', { method: 'POST', body: JSON.stringify(body) });
+    toast(id ? 'Plan mis à jour' : 'Plan créé', 'success'); closeModal(); loadServices();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deletePlan(id, name) {
+  if (!confirm(`Supprimer le plan "${name}" ?`)) return;
+  try { await api(`/plans/${id}/`, { method: 'DELETE' }); toast('Plan supprimé', 'success'); loadServices(); }
+  catch (e) { toast(e.message, 'error'); }
+}
+
+// ================================================================ ACCOUNTS
+let _accountPage = { data: [] };
+
+async function loadAccounts(filterSvc = '') {
+  try {
+    const all = await api('/accounts/');
+    _accountPage.data = all;
+    renderAccounts(filterSvc);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderAccounts(filter = '') {
+  const list = filter
+    ? _accountPage.data.filter(a => a.service_name.toLowerCase().includes(filter.toLowerCase()))
+    : _accountPage.data;
+  const tb = document.querySelector('#accounts-table tbody');
+  tb.innerHTML = list.length
+    ? list.map(a => `
+        <tr>
+          <td class="mono">${a.id}</td>
+          <td>${a.service_name}</td>
+          <td>${a.plan_name || '—'}</td>
+          <td class="mono" style="font-size:12px">${a.email || '—'}</td>
+          <td>${statusBadge(a.status)}</td>
+          <td style="font-size:12px">${a.next_rotation_due ? fmtDate(a.next_rotation_due) : '—'}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm btn-icon" onclick="viewAccount(${a.id})" title="Voir profils"><i class="fa-solid fa-eye"></i></button>
+            <button class="btn btn-secondary btn-sm btn-icon" onclick="auditAccountModal(${a.id}, '${(a.service_name||'').replace(/'/g,"\\'")}', '${(a.email||'').replace(/'/g,"\\'")}')" title="Contrôler appareils"><i class="fa-solid fa-shield-halved"></i></button>
+            <button class="btn btn-secondary btn-sm btn-icon" onclick='editAccount(${JSON.stringify(a)})'><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-sm btn-icon" onclick="deleteAccount(${a.id})"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('')
+    : '<tr><td colspan="7" class="db-empty"><i class="fa-solid fa-server"></i><p>Aucun compte</p></td></tr>';
+}
+
+document.getElementById('accounts-search').addEventListener('input', e => renderAccounts(e.target.value));
+
+function _planOptionsForService(svcId, selectedPlanId = null) {
+  const matching = _plans.filter(p => String(p.service) === String(svcId));
+  if (!matching.length) return '<option value="">Aucun plan pour ce service</option>';
+  return matching.map(p => `<option value="${p.id}" ${String(p.id)===String(selectedPlanId)?'selected':''}>${p.name} ($${p.price_usd})</option>`).join('');
+}
+
+function onAccountServiceChange(svcSelect) {
+  const planSel = document.getElementById('acc-plan-select');
+  if (planSel) planSel.innerHTML = _planOptionsForService(svcSelect.value);
+}
+
+async function addAccountModal() {
+  if (!_services.length) _services = await api('/services/');
+  if (!_plans.length) _plans = await api('/plans/');
+  const opts = _services.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  const firstSvc = _services[0]?.id;
+  openModal('Nouveau compte', `
+    <form class="db-form-grid" onsubmit="submitAccount(event,null)">
+      <div class="db-field"><label>Service</label><select class="db-input db-select" name="service" onchange="onAccountServiceChange(this)">${opts}</select></div>
+      <div class="db-field"><label>Plan</label><select class="db-input db-select" name="plan" id="acc-plan-select" required>${_planOptionsForService(firstSvc)}</select></div>
+      <div class="db-field"><label>Email</label><input class="db-input" name="email" type="email" required></div>
+      <div class="db-field"><label>Mot de passe</label><input class="db-input" name="password_write" type="password" required></div>
+      <div class="db-field" style="grid-column:1/-1"><label>Notes</label><input class="db-input" name="notes" placeholder="Optionnel"></div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer</button>
+      </div>
+    </form>`, 'fa-server');
+}
+
+async function editAccount(a) {
+  if (!_plans.length) _plans = await api('/plans/');
+  const opts = _services.map(s => `<option value="${s.id}" ${s.id===a.service?'selected':''}>${s.name}</option>`).join('');
+  openModal('Modifier le compte #' + a.id, `
+    <form class="db-form-grid" onsubmit="submitAccount(event,${a.id})">
+      <div class="db-field"><label>Service</label><select class="db-input db-select" name="service" onchange="onAccountServiceChange(this)">${opts}</select></div>
+      <div class="db-field"><label>Plan</label><select class="db-input db-select" name="plan" id="acc-plan-select" required>${_planOptionsForService(a.service, a.plan)}</select></div>
+      <div class="db-field"><label>Statut</label>
+        <select class="db-input db-select" name="status">
+          ${['active','suspended','expired','cancelled'].map(x=>`<option value="${x}" ${x===a.status?'selected':''}>${x}</option>`).join('')}
+        </select>
+      </div>
+      <div class="db-field"><label>Nouveau mot de passe (laisser vide = inchangé)</label>
+        <input class="db-input" name="password_write" type="password" placeholder="••••••••">
+      </div>
+      <div class="db-field" style="grid-column:1/-1"><label>Notes</label><input class="db-input" name="notes" value="${a.notes||''}"></div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Enregistrer</button>
+      </div>
+    </form>`, 'fa-pen');
+}
+
+async function submitAccount(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = {};
+  ['service','plan','status','notes'].forEach(k => { if (fd.get(k)) body[k] = fd.get(k); });
+  const pw = fd.get('password_write');
+  if (pw) body.password_write = pw;
+  if (!id) body.email = fd.get('email');
+  try {
+    if (id) await api(`/accounts/${id}/`, { method: 'PATCH', body: JSON.stringify(body) });
+    else     await api('/accounts/', { method: 'POST', body: JSON.stringify(body) });
+    toast(id ? 'Compte mis à jour' : 'Compte créé', 'success');
+    closeModal(); loadAccounts();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+function auditAccountModal(id, svcName, email) {
+  const defaultPlat = (svcName || '').toLowerCase().includes('netflix') ? 'netflix' : 'crunchyroll';
+  openModal(`Contrôle appareils — ${svcName} (${email})`, `
+    <form onsubmit="submitDeviceAudit(event, ${id})" class="db-form-grid">
+      <div class="db-field">
+        <label>Plateforme (parseur)</label>
+        <select class="db-input db-select" name="platform" id="audit-platform" onchange="document.getElementById('audit-plat-note').style.display = this.value==='netflix' ? 'block' : 'none'">
+          <option value="crunchyroll" ${defaultPlat==='crunchyroll'?'selected':''}>Crunchyroll (Gestion des appareils)</option>
+          <option value="netflix" ${defaultPlat==='netflix'?'selected':''}>Netflix (Bientôt disponible)</option>
+        </select>
+      </div>
+      <div class="db-field" style="justify-content:flex-end;padding-top:20px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px">
+          <input type="checkbox" name="dayfirst" checked> Dates au format JJ/MM/AAAA
+        </label>
+      </div>
+      <div id="audit-plat-note" style="grid-column:1/-1;display:${defaultPlat==='netflix'?'block':'none'};padding:10px 12px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:12px">
+        Le format Netflix n'est pas encore configuré (en attente d'un exemple de page). Utilisez Crunchyroll pour l'instant.
+      </div>
+      <div class="db-field" style="grid-column:1/-1">
+        <label>Texte copié depuis la page des appareils (Ctrl+A → Ctrl+C)</label>
+        <textarea class="db-input" name="text" rows="7" required placeholder="Colle ici le texte complet de la page Gestion des appareils..."></textarea>
+      </div>
+      <div class="db-field" style="grid-column:1/-1">
+        <label>Noms des profils visibles (optionnel, 1 par ligne)</label>
+        <textarea class="db-input" name="profiles_text" rows="2" placeholder="Optionnel : liste des profils vus sur le compte"></textarea>
+      </div>
+      <div id="audit-result" style="grid-column:1/-1"></div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Fermer</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Analyser</button>
+      </div>
+    </form>`, 'fa-shield-halved');
+}
+
+async function submitDeviceAudit(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const resEl = document.getElementById('audit-result');
+  resEl.innerHTML = '<div class="db-loader"><div class="db-spinner"></div> Analyse...</div>';
+  try {
+    const r = await api(`/accounts/${id}/device-audit/`, {
+      method: 'POST',
+      body: JSON.stringify({
+        platform: fd.get('platform'),
+        dayfirst: fd.has('dayfirst'),
+        text: fd.get('text'),
+        profiles_text: fd.get('profiles_text') || '',
+      }),
+    });
+    const unk = r.unknown_devices || [];
+    const miss = r.missing_enrolled || [];
+    const unkProf = r.unknown_profiles || [];
+    resEl.innerHTML = `
+      <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:13px">
+        <div style="margin-bottom:8px"><strong>Appareils vus :</strong> ${r.devices_seen} &nbsp;|&nbsp;
+          <strong>Inconnus :</strong> <span style="color:${unk.length?'var(--danger)':'var(--success)'};font-weight:700">${unk.length}</span> &nbsp;|&nbsp;
+          <strong>Absents de la liste :</strong> ${miss.length}
+        </div>
+        ${unk.length ? `<div style="margin-top:6px;color:var(--danger)"><strong>Appareils inconnus :</strong><ul style="margin:4px 0 0 18px">${
+          unk.map(u => `<li>${u.label} (${u.location || 'lieu ?'}) — <em>${u.severity}</em>${u.missing_activation_date ? ' <strong>[date d’activation manquante en base]</strong>' : ''}</li>`).join('')
+        }</ul></div>` : '<div style="color:var(--success);font-weight:600">✓ Tous les appareils sont reconnus.</div>'}
+        ${miss.length ? `<div style="margin-top:6px;color:var(--warning)"><strong>Appareils enrôlés absents :</strong> ${miss.join(', ')}</div>` : ''}
+        ${unkProf.length ? `<div style="margin-top:6px;color:var(--danger)"><strong>Profils inconnus :</strong> ${unkProf.map(p=>p.name).join(', ')}</div>` : ''}
+      </div>`;
+    toast('Contrôle enregistré', 'success');
+  } catch (err) {
+    resEl.innerHTML = `<div style="padding:10px;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:13px">${err.message}</div>`;
+  }
+}
+
+async function deleteAccount(id) {
+  if (!confirm('Supprimer ce compte ?')) return;
+  try { await api(`/accounts/${id}/`, { method: 'DELETE' }); toast('Compte supprimé', 'success'); loadAccounts(); }
+  catch (e) { toast(e.message, 'error'); }
+}
+
+async function viewAccount(id) {
+  document.getElementById('account-modal-title').textContent = 'Compte #' + id;
+  document.getElementById('account-modal-body').innerHTML = '<div class="db-loader"><div class="db-spinner"></div></div>';
+  document.getElementById('account-modal').classList.add('open');
+  try {
+    const d = await api(`/accounts/${id}/`);
+    document.getElementById('account-modal-body').innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <p style="font-size:14px;margin:0"><strong>Email :</strong> ${d.email} &nbsp;|&nbsp; <strong>Service :</strong> ${d.service_name} &nbsp;|&nbsp; <strong>Statut :</strong> ${statusBadge(d.status)}</p>
+        <button class="btn btn-primary btn-sm" onclick="toggleProfileForm(${id})"><i class="fa-solid fa-plus"></i> Ajouter un profil</button>
+      </div>
+      <form id="inline-profile-form" onsubmit="submitInlineProfile(event, ${id})" style="display:none;margin-bottom:14px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px" class="db-form-grid">
+        <div class="db-field"><label>Nom du profil</label><input class="db-input" name="name" required placeholder="ex. Profil 1"></div>
+        <div class="db-field"><label>PIN (optionnel)</label><input class="db-input" name="pin" maxlength="10" placeholder="ex. 1234"></div>
+        <div class="db-field"><label>Statut</label>
+          <select class="db-input db-select" name="status">
+            <option value="free">Libre (free)</option>
+            <option value="occupied">Occupé (occupied)</option>
+            <option value="placeholder">Réservé (placeholder)</option>
+          </select>
+        </div>
+        <div class="db-form-actions" style="grid-column:1/-1;margin-top:4px">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleProfileForm(${id})">Annuler</button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i> Créer le profil</button>
+        </div>
+      </form>
+      <div class="db-table-wrap"><table class="db-table">
+        <thead><tr><th>#</th><th>Profil</th><th>PIN</th><th>Statut</th><th>Appareil</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${d.profiles.length
+            ? d.profiles.map(p => `<tr>
+                <td class="mono">${p.id}</td>
+                <td>${p.name}</td>
+                <td class="mono">${p.pin||'—'}</td>
+                <td>${statusBadge(p.status)}</td>
+                <td style="font-size:12px">${p.device||'—'}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm btn-icon" onclick="deleteProfile(${p.id}, ${id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                </td>
+              </tr>`).join('')
+            : '<tr><td colspan="6" class="db-empty"><i class="fa-solid fa-user-slash"></i><p>Aucun profil</p></td></tr>'}
+        </tbody>
+      </table></div>`;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function toggleProfileForm() {
+  const f = document.getElementById('inline-profile-form');
+  if (f) f.style.display = f.style.display === 'none' ? 'grid' : 'none';
+}
+
+async function submitInlineProfile(e, accountId) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try {
+    await api('/profiles/', {
+      method: 'POST',
+      body: JSON.stringify({
+        account: accountId,
+        name: fd.get('name'),
+        pin: fd.get('pin') || '',
+        status: fd.get('status') || 'free',
+      }),
+    });
+    toast('Profil créé', 'success');
+    viewAccount(accountId);
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteProfile(profileId, accountId) {
+  if (!confirm('Supprimer ce profil ?')) return;
+  try {
+    await api(`/profiles/${profileId}/`, { method: 'DELETE' });
+    toast('Profil supprimé', 'success');
+    viewAccount(accountId);
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// ================================================================ OFFERS
+async function loadOffers() {
+  try {
+    const offers = await api('/offers/');
+    const tb = document.querySelector('#offers-table tbody');
+    tb.innerHTML = offers.length
+      ? offers.map(o => `
+          <tr>
+            <td class="mono">${o.id}</td>
+            <td><strong>${o.title}</strong><br><span style="font-size:11px;color:var(--ink-light)">${o.slug}</span></td>
+            <td><span class="badge badge-info">${o.offer_type}</span></td>
+            <td>${fmt(o.price_fcfa)}</td>
+            <td>${o.badge ? `<span class="badge badge-pink">${o.badge}</span>` : '—'}</td>
+            <td>${o.sort_order}</td>
+            <td>${yesNo(o.is_active)}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm btn-icon" onclick='editOffer(${JSON.stringify(o)})'><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deleteOffer(${o.id},'${o.title}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`).join('')
+      : '<tr><td colspan="8" class="db-empty"><i class="fa-solid fa-tag"></i><p>Aucune offre</p></td></tr>';
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function offerModalHtml(o = null) {
+  const v = o || {};
+  const types = ['crunchyroll','netflix','mixte','other'];
+  const svcsOpts = _services.map(s => {
+    const sel = (v.services_names||[]).includes(s.name) ? 'selected' : '';
+    return `<option value="${s.id}" ${sel}>${s.name}</option>`;
+  }).join('');
+  return `
+    <form class="db-form-grid" onsubmit="submitOffer(event,${v.id||'null'})">
+      <div class="db-field"><label>Titre</label><input class="db-input" name="title" value="${v.title||''}" required></div>
+      <div class="db-field"><label>Slug</label><input class="db-input" name="slug" value="${v.slug||''}" required placeholder="ex. crunchyroll-solo"></div>
+      <div class="db-field"><label>Type</label>
+        <select class="db-input db-select" name="offer_type">
+          ${types.map(t=>`<option value="${t}" ${t===(v.offer_type||'mixte')?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="db-field"><label>Catégorie</label><input class="db-input" name="category" value="${v.category||'Offre Mixte'}"></div>
+      <div class="db-field"><label>Badge (ex. Populaire)</label><input class="db-input" name="badge" value="${v.badge||''}"></div>
+      <div class="db-field"><label>Sous-titre</label><input class="db-input" name="subtitle" value="${v.subtitle||''}"></div>
+      <div class="db-field"><label>Prix FCFA/mois</label><input class="db-input" type="number" name="price_fcfa" value="${v.price_fcfa||''}" required></div>
+      <div class="db-field"><label>Ancien prix barré (optionnel)</label><input class="db-input" type="number" name="original_price_fcfa" value="${v.original_price_fcfa||''}"></div>
+      <div class="db-field"><label>Ordre d'affichage</label><input class="db-input" type="number" name="sort_order" value="${v.sort_order||0}"></div>
+      <div class="db-field"><label>Services inclus</label>
+        <select class="db-input" name="services_ids" multiple style="height:90px">${svcsOpts}</select>
+      </div>
+      <div class="db-field" style="grid-column:1/-1">
+        <label>Avantages (JSON liste, ex. ["4K HDR","Multi-écrans"])</label>
+        <textarea class="db-input db-textarea json-editor" name="features">${JSON.stringify(v.features||[])}</textarea>
+      </div>
+      <div class="db-field" style="grid-column:1/-1">
+        <label>Remises durée (JSON ex. {"1":0,"3":5,"6":10} en %)</label>
+        <textarea class="db-input db-textarea json-editor" name="duration_discounts">${JSON.stringify(v.duration_discounts||{})}</textarea>
+      </div>
+      <div class="db-field" style="align-items:center;flex-direction:row;gap:10px">
+        <label class="db-toggle"><input type="checkbox" name="is_active" ${(v.is_active!==false)?'checked':''}><span class="db-toggle-slider"></span></label>
+        <span style="font-size:13px">Actif</span>
+      </div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> ${v.id ? 'Enregistrer' : 'Créer'}</button>
+      </div>
+    </form>`;
+}
+
+function addOfferModal() { openModal('Nouvelle offre', offerModalHtml(), 'fa-tag'); }
+function editOffer(o) { openModal('Modifier l\'offre', offerModalHtml(o), 'fa-pen'); }
+
+async function submitOffer(e, id) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  let features, discounts;
+  try { features = JSON.parse(fd.get('features') || '[]'); } catch { return toast('JSON avantages invalide', 'error'); }
+  try { discounts = JSON.parse(fd.get('duration_discounts') || '{}'); } catch { return toast('JSON remises invalide', 'error'); }
+
+  const body = {
+    title: fd.get('title'), slug: fd.get('slug'), offer_type: fd.get('offer_type'),
+    category: fd.get('category'), badge: fd.get('badge'), subtitle: fd.get('subtitle'),
+    price_fcfa: parseInt(fd.get('price_fcfa')),
+    original_price_fcfa: fd.get('original_price_fcfa') ? parseInt(fd.get('original_price_fcfa')) : null,
+    sort_order: parseInt(fd.get('sort_order') || 0),
+    features, duration_discounts: discounts,
+    is_active: fd.has('is_active'),
+    services_ids: [...e.target.querySelectorAll('[name=services_ids] option:checked')].map(o => parseInt(o.value)),
+  };
+  try {
+    if (id) await api(`/offers/${id}/`, { method: 'PATCH', body: JSON.stringify(body) });
+    else     await api('/offers/', { method: 'POST', body: JSON.stringify(body) });
+    toast(id ? 'Offre mise à jour' : 'Offre créée', 'success'); closeModal(); loadOffers();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteOffer(id, title) {
+  if (!confirm(`Supprimer l'offre "${title}" ?`)) return;
+  try { await api(`/offers/${id}/`, { method: 'DELETE' }); toast('Offre supprimée', 'success'); loadOffers(); }
+  catch (e) { toast(e.message, 'error'); }
+}
+
+// ================================================================ TRENDING
+async function loadTrending() {
+  try {
+    const items = await api('/trending/');
+    const tb = document.querySelector('#trending-table tbody');
+    tb.innerHTML = items.length
+      ? items.map(t => `
+          <tr>
+            <td><strong>#${t.rank}</strong></td>
+            <td>${t.poster_url ? `<img src="${t.poster_url}" style="width:40px;height:56px;object-fit:cover;border-radius:4px">` : '<i class="fa-solid fa-image" style="font-size:28px;opacity:.3"></i>'}</td>
+            <td><strong>${t.title}</strong><br><span style="font-size:11px;color:var(--ink-light)">${t.subtitle||''}</span></td>
+            <td><span class="badge ${t.category==='anime'?'badge-pink':'badge-info'}">${t.category}</span></td>
+            <td>${t.platform}</td>
+            <td>${t.badge ? `<span class="badge ${t.badge_hot?'badge-danger':'badge-neutral'}">${t.badge}</span>` : '—'}</td>
+            <td>${yesNo(t.is_active)}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm btn-icon" onclick='editTrending(${JSON.stringify(t)})'><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deleteTrending(${t.id},'${t.title}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`).join('')
+      : '<tr><td colspan="8" class="db-empty"><i class="fa-solid fa-fire"></i><p>Aucune tendance</p></td></tr>';
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function trendingModalHtml(t = null) {
+  const v = t || {};
+  const cats = ['anime','series'];
+  const types = ['crunchyroll','netflix','mixte','other'];
+  return `
+    <form class="db-form-grid" id="trending-form" onsubmit="submitTrending(event,${v.id||'null'})">
+      <div class="db-field"><label>Titre</label><input class="db-input" name="title" value="${v.title||''}" required></div>
+      <div class="db-field"><label>Rang (1, 2, 3...)</label><input class="db-input" type="number" name="rank" value="${v.rank||1}" required></div>
+      <div class="db-field"><label>Catégorie</label>
+        <select class="db-input db-select" name="category">
+          ${cats.map(c=>`<option value="${c}" ${c===(v.category||'anime')?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="db-field"><label>Plateforme</label><input class="db-input" name="platform" value="${v.platform||'Crunchyroll'}"></div>
+      <div class="db-field"><label>Sous-titre (ex. Simulcast VOSTFR)</label><input class="db-input" name="subtitle" value="${v.subtitle||''}"></div>
+      <div class="db-field"><label>Badge (ex. En cours)</label><input class="db-input" name="badge" value="${v.badge||''}"></div>
+      <div class="db-field"><label>Offre cible</label>
+        <select class="db-input db-select" name="offer_target">
+          ${types.map(x=>`<option value="${x}" ${x===(v.offer_target||'crunchyroll')?'selected':''}>${x}</option>`).join('')}
+        </select>
+      </div>
+      <div class="db-field"><label>Chemin affiche statique (ex. /static/portal/img/posters/black-clover.jpg)</label>
+        <input class="db-input" name="poster_path" value="${v.poster_path||''}">
+      </div>
+      <div class="db-field"><label>Ou téléverser une affiche (JPG/PNG/WebP)</label>
+        <input class="db-input" name="poster_file" type="file" accept="image/*">
+      </div>
+      <div class="db-field" style="align-items:center;flex-direction:row;gap:10px">
+        <label class="db-toggle"><input type="checkbox" name="badge_hot" ${v.badge_hot?'checked':''}><span class="db-toggle-slider"></span></label>
+        <span style="font-size:13px">Badge rouge vif</span>
+        &nbsp;&nbsp;
+        <label class="db-toggle"><input type="checkbox" name="is_active" ${(v.is_active!==false)?'checked':''}><span class="db-toggle-slider"></span></label>
+        <span style="font-size:13px">Actif</span>
+      </div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> ${v.id ? 'Enregistrer' : 'Créer'}</button>
+      </div>
+    </form>`;
+}
+
+function addTrendingModal() { openModal('Nouvelle tendance', trendingModalHtml(), 'fa-fire'); }
+function editTrending(t) { openModal('Modifier tendance', trendingModalHtml(t), 'fa-pen'); }
+
+async function submitTrending(e, id) {
+  e.preventDefault();
+  const form = e.target;
+  const fd = new FormData(form);
+  // Always use FormData for multipart (file upload)
+  fd.set('badge_hot', form.querySelector('[name=badge_hot]').checked ? 'true' : 'false');
+  fd.set('is_active', form.querySelector('[name=is_active]').checked ? 'true' : 'false');
+  // Remove empty file
+  if (!fd.get('poster_file')?.size) fd.delete('poster_file');
+
+  try {
+    const opts = { method: id ? 'PATCH' : 'POST', body: fd, credentials: 'same-origin',
+                   headers: { 'X-CSRFToken': getCookie('csrftoken') } };
+    const r = await fetch(API + (id ? `/trending/${id}/` : '/trending/'), opts);
+    if (!r.ok) throw new Error(await r.text());
+    toast(id ? 'Tendance mise à jour' : 'Tendance créée', 'success'); closeModal(); loadTrending();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deleteTrending(id, title) {
+  if (!confirm(`Supprimer "${title}" des tendances ?`)) return;
+  try { await api(`/trending/${id}/`, { method: 'DELETE' }); toast('Tendance supprimée', 'success'); loadTrending(); }
+  catch (e) { toast(e.message, 'error'); }
+}
+
+// ================================================================ CLIENTS
+let _clientsPage = 1;
+
+async function loadClients(page = 1) {
+  _clientsPage = page;
+  const q = document.getElementById('clients-search').value;
+  const status = document.getElementById('clients-status').value;
+  try {
+    const d = await api(`/clients/?page=${page}&q=${encodeURIComponent(q)}&status=${status}`);
+    const tb = document.querySelector('#clients-table tbody');
+    tb.innerHTML = d.results.length
+      ? d.results.map(c => `
+          <tr>
+            <td class="mono">${c.id}</td>
+            <td><strong>${c.full_name}</strong></td>
+            <td style="font-size:12px">${c.email}</td>
+            <td style="font-size:12px">${c.whatsapp||'—'}</td>
+            <td>${c.active_subscriptions}</td>
+            <td>${fmt(c.total_paid_fcfa)}</td>
+            <td>${statusBadge(c.status)}</td>
+            <td><button class="btn btn-secondary btn-sm btn-icon" onclick="viewClient(${c.id})" title="Voir détails"><i class="fa-solid fa-eye"></i></button></td>
+          </tr>`).join('')
+      : '<tr><td colspan="8" class="db-empty"><i class="fa-solid fa-users"></i><p>Aucun client</p></td></tr>';
+
+    renderPagination('clients-pagination', page, d.total, d.per_page, loadClients);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function viewClient(id) {
+  document.getElementById('client-modal-title').querySelector('span').textContent = 'Chargement...';
+  document.getElementById('client-modal-body').innerHTML = '<div class="db-loader"><div class="db-spinner"></div></div>';
+  document.getElementById('client-modal').classList.add('open');
+  try {
+    const d = await api(`/clients/${id}/`);
+    document.getElementById('client-modal-title').querySelector('span').textContent = d.full_name;
+    document.getElementById('client-modal-body').innerHTML = `
+      <div class="db-detail-header">
+        <div class="db-detail-avatar">${d.full_name[0]}</div>
+        <div>
+          <div class="db-detail-name">${d.full_name}</div>
+          <div class="db-detail-sub">${d.email} &nbsp;·&nbsp; ${d.whatsapp||'—'} &nbsp;·&nbsp; ${statusBadge(d.status)}</div>
+        </div>
+      </div>
+
+      <h4 style="margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-light)">
+        <i class="fa-solid fa-tv"></i> Abonnements (${d.subscriptions.length})
+      </h4>
+      <div class="db-table-wrap"><table class="db-table">
+        <thead><tr><th>Service</th><th>Profil</th><th>Statut</th><th>Début</th><th>Fin</th><th>Prix/mois</th></tr></thead>
+        <tbody>
+          ${d.subscriptions.map(s=>`<tr>
+            <td>${s.service}</td><td>${s.profile}</td><td>${statusBadge(s.status)}</td>
+            <td>${fmtDate(s.start_date)}</td><td>${fmtDate(s.end_date)}</td><td>${fmt(s.monthly_price_fcfa)}</td>
+          </tr>`).join('') || '<tr><td colspan="6" class="db-empty"><p>Aucun abonnement</p></td></tr>'}
+        </tbody>
+      </table></div>
+
+      <h4 style="margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-light)">
+        <i class="fa-solid fa-credit-card"></i> Paiements récents
+      </h4>
+      <div class="db-table-wrap"><table class="db-table">
+        <thead><tr><th>Montant</th><th>Provider</th><th>Statut</th><th>Date</th></tr></thead>
+        <tbody>
+          ${d.payments.map(p=>`<tr>
+            <td>${fmt(p.amount_fcfa)}</td><td>${p.provider}</td><td>${statusBadge(p.status)}</td><td>${fmtDate(p.created_at)}</td>
+          </tr>`).join('') || '<tr><td colspan="4" class="db-empty"><p>Aucun paiement</p></td></tr>'}
+        </tbody>
+      </table></div>
+
+      <h4 style="margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-light)">
+        <i class="fa-solid fa-mobile-screen"></i> Appareils (${d.devices.length})
+      </h4>
+      <div class="chip-group">
+        ${d.devices.map(dv=>`<div class="chip"><i class="fa-solid fa-mobile-screen"></i> ${dv.label} <span style="opacity:.6">${dv.type||''}</span></div>`).join('') || '<span style="color:var(--ink-light);font-size:13px">Aucun</span>'}
+      </div>`;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+document.getElementById('clients-search').addEventListener('input', () => loadClients(1));
+document.getElementById('clients-status').addEventListener('change', () => loadClients(1));
+
+// ================================================================ PAYMENTS
+let _paymentsPage = 1;
+
+async function loadPayments(page = 1) {
+  _paymentsPage = page;
+  const status = document.getElementById('pay-status').value;
+  const provider = document.getElementById('pay-provider').value;
+  try {
+    const d = await api(`/payments/?page=${page}&status=${status}&provider=${provider}`);
+    const tb = document.querySelector('#payments-table tbody');
+    tb.innerHTML = d.results.length
+      ? d.results.map(p => `
+          <tr>
+            <td class="mono">${p.id}</td>
+            <td>${p.client} ${p.client_id ? `<button class="btn btn-secondary btn-sm btn-icon" onclick="viewClient(${p.client_id})" title="Voir client"><i class="fa-solid fa-eye"></i></button>` : ''}</td>
+            <td><strong>${fmt(p.amount_fcfa)}</strong></td>
+            <td><span class="badge badge-info">${p.provider||'—'}</span></td>
+            <td class="mono" style="font-size:11px">${p.provider_reference||'—'}</td>
+            <td>${statusBadge(p.status)}</td>
+            <td style="font-size:12px">${fmtDate(p.created_at)}</td>
+          </tr>`).join('')
+      : '<tr><td colspan="7" class="db-empty"><i class="fa-solid fa-money-bill-wave"></i><p>Aucun paiement</p></td></tr>';
+
+    renderPagination('payments-pagination', page, d.total, d.per_page, loadPayments);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+document.getElementById('pay-status').addEventListener('change', () => loadPayments(1));
+document.getElementById('pay-provider').addEventListener('change', () => loadPayments(1));
+
+// ================================================================ ACCOUNTING
+async function loadAccounting() {
+  try {
+    const d = await api('/accounting/');
+    const m = d.month, t = d.total;
+    document.getElementById('acc-kpi-grid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div>
+          <div class="kpi-label">Revenus (ce mois)</div>
+          <div class="kpi-value">${fmt(m.revenue_fcfa)}</div>
+          <div class="kpi-sub">Cumul total : ${fmt(t.revenue_fcfa)}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon orange"><i class="fa-solid fa-receipt"></i></div>
+        <div>
+          <div class="kpi-label">Dépenses services (ce mois)</div>
+          <div class="kpi-value">${fmt(m.expenses_fcfa)}</div>
+          <div class="kpi-sub">Cumul total : ${fmt(t.expenses_fcfa)}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="fa-solid fa-rotate-left"></i></div>
+        <div>
+          <div class="kpi-label">Remboursements (ce mois)</div>
+          <div class="kpi-value">${fmt(m.refunds_fcfa)}</div>
+          <div class="kpi-sub">Cumul total : ${fmt(t.refunds_fcfa)}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fa-solid fa-coins"></i></div>
+        <div>
+          <div class="kpi-label">Revenu net (ce mois)</div>
+          <div class="kpi-value" style="color:${m.net_fcfa >= 0 ? 'var(--success)' : 'var(--danger)'}">${fmt(m.net_fcfa)}</div>
+          <div class="kpi-sub">Cumul net : ${fmt(t.net_fcfa)}</div>
+        </div>
+      </div>`;
+
+    document.querySelector('#acc-monthly-table tbody').innerHTML = d.monthly.map(row => `
+      <tr>
+        <td><strong>${row.month}</strong></td>
+        <td>${fmt(row.revenue_fcfa)}</td>
+        <td style="color:var(--warning);font-weight:600">${fmt(row.expenses_fcfa)}</td>
+        <td>${fmt(row.refunds_fcfa)}</td>
+        <td><strong style="color:${row.net_fcfa >= 0 ? 'var(--success)' : 'var(--danger)'}">${fmt(row.net_fcfa)}</strong></td>
+      </tr>`).join('');
+
+    document.querySelector('#acc-purchases-table tbody').innerHTML = d.purchases.length
+      ? d.purchases.map(p => `
+          <tr>
+            <td>${fmtDate(p.purchased_at)}</td>
+            <td>${p.account_label}</td>
+            <td class="mono">$${p.amount_usd}</td>
+            <td class="mono">${p.exchange_rate_fcfa}</td>
+            <td><strong>${fmt(p.amount_fcfa)}</strong></td>
+            <td style="font-size:12px;color:var(--ink-light)">${p.note || '—'}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="deletePurchase(${p.id})" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>`).join('')
+      : '<tr><td colspan="7" class="db-empty"><i class="fa-solid fa-receipt"></i><p>Aucune dépense enregistrée</p></td></tr>';
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function addPurchaseModal() {
+  let accs = [];
+  try { accs = await api('/accounts/'); } catch {}
+  const today = new Date().toISOString().slice(0, 10);
+  openModal('Nouvelle dépense (achat service)', `
+    <form id="form-purchase" class="db-form-grid" onsubmit="submitPurchase(event)">
+      <div class="db-field" style="grid-column:1/-1">
+        <label>Compte concerné</label>
+        <select class="db-input db-select" name="account" required>
+          ${accs.map(a => `<option value="${a.id}">${a.service_name} — ${a.email}</option>`).join('')}
+        </select>
+      </div>
+      <div class="db-field"><label>Date d'achat</label><input class="db-input" type="date" name="purchased_at" value="${today}" required></div>
+      <div class="db-field"><label>Montant USD</label><input class="db-input" type="number" step="0.01" min="0" name="amount_usd" id="pur-usd" required oninput="calcPurchaseFcfa()"></div>
+      <div class="db-field"><label>Taux de change (FCFA/USD)</label><input class="db-input" type="number" step="0.01" min="1" name="exchange_rate_fcfa" id="pur-rate" value="620" required oninput="calcPurchaseFcfa()"></div>
+      <div class="db-field"><label>Montant total (FCFA)</label><input class="db-input" type="number" min="0" name="amount_fcfa" id="pur-fcfa" required></div>
+      <div class="db-field" style="grid-column:1/-1"><label>Note (optionnel)</label><input class="db-input" name="note" placeholder="ex. Renouvellement mensuel"></div>
+      <div class="db-form-actions" style="grid-column:1/-1">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Enregistrer</button>
+      </div>
+    </form>`, 'fa-receipt');
+}
+
+function calcPurchaseFcfa() {
+  const usd = parseFloat(document.getElementById('pur-usd')?.value || 0);
+  const rate = parseFloat(document.getElementById('pur-rate')?.value || 0);
+  const out = document.getElementById('pur-fcfa');
+  if (out && usd >= 0 && rate > 0) out.value = Math.round(usd * rate);
+}
+
+async function submitPurchase(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = Object.fromEntries(fd.entries());
+  body.account = parseInt(body.account, 10);
+  body.amount_fcfa = parseInt(body.amount_fcfa, 10);
+  try {
+    await api('/purchases/', { method: 'POST', body: JSON.stringify(body) });
+    closeModal();
+    toast('Dépense enregistrée', 'success');
+    loadAccounting();
+    loadDash();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+async function deletePurchase(id) {
+  if (!confirm('Supprimer cette dépense ?')) return;
+  try {
+    await api(`/purchases/${id}/`, { method: 'DELETE' });
+    toast('Dépense supprimée', 'success');
+    loadAccounting();
+    loadDash();
+  } catch (err) { toast(err.message, 'error'); }
+}
+
+// ================================================================ GATEWAY
+async function switchGatewayProvider(operatorCode, providerName) {
+  try {
+    const d = await api('/gateway-status/', {
+      method: 'POST',
+      body: JSON.stringify({ operator: operatorCode, provider: providerName }),
+    });
+    toast(`Routage ${operatorCode.toUpperCase()} basculé vers ${providerName}`, 'success');
+    renderGatewayData(d);
+  } catch (e) {
+    toast(e.message, 'error');
+    loadGateway();
+  }
+}
+
+function renderGatewayData(d) {
+  const container = document.getElementById('gateway-routing');
+  const providers = d.available_providers || [];
+  if (!d.routing.length) {
+    container.innerHTML = '<div class="db-empty"><i class="fa-solid fa-route"></i><p>Aucun routage configuré</p></div>';
+  } else {
+    container.innerHTML = d.routing.map(r => `
+      <div class="gw-row" style="gap:12px;flex-wrap:wrap">
+        <div class="gw-op">
+          <div class="gw-dot ${r.reachable ? 'ok' : (r.reachable === false ? 'fail' : 'unkn')}"></div>
+          <div>
+            <div class="gw-label">${r.operator_label}</div>
+            <div class="gw-sub">${r.reachable ? '✓ Joignable' : (r.reachable === false ? '✗ ' + (r.ping_error||'Inaccessible') : '? Inconnu')} · ${r.last_webhook_at ? 'Dernier webhook : ' + fmtDate(r.last_webhook_at) : 'Aucun webhook'}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+          <select class="db-input db-select" style="width:auto;padding:6px 10px;font-size:13px"
+                  onchange="switchGatewayProvider('${r.operator_code}', this.value)">
+            ${providers.map(p => `<option value="${p}" ${p === r.provider ? 'selected' : ''}>${p.toUpperCase()}</option>`).join('')}
+          </select>
+          ${r.webhooks_in_error > 0 ? `<span class="badge badge-danger">${r.webhooks_in_error} err.</span>` : ''}
+        </div>
+      </div>`).join('');
+  }
+
+  const totalErrors = d.routing.reduce((s, r) => s + r.webhooks_in_error, 0);
+  document.getElementById('gateway-webhooks').innerHTML = totalErrors > 0
+    ? `<div style="text-align:center;padding:20px">
+         <div style="font-size:48px;font-weight:900;color:var(--danger)">${totalErrors}</div>
+         <div style="color:var(--ink-light);font-size:14px">webhook(s) non traité(s)</div>
+         <p style="font-size:12px;color:var(--ink-light);margin-top:8px">Vérifiez l'admin Django pour les détails.</p>
+       </div>`
+    : `<div class="db-empty"><i class="fa-solid fa-circle-check" style="color:var(--success);opacity:1"></i><p style="color:var(--success);font-weight:600">Aucune erreur webhook</p></div>`;
+
+  const provList = d.providers_status || [];
+  document.getElementById('gateway-env-info').innerHTML = provList.map(p => `
+    <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <strong style="text-transform:uppercase">${p.name}</strong>
+          <span style="margin-left:8px;font-size:12px;color:var(--ink-light)">
+            ${p.reachable ? '✓ Connectivité OK' : '✗ ' + (p.ping_error || 'Injoignable')}
+          </span>
+        </div>
+        <div>
+          ${p.credentials_configured
+            ? '<span class="badge badge-success"><i class="fa-solid fa-lock"></i> Toutes les clés configurées</span>'
+            : '<span class="badge badge-warning"><i class="fa-solid fa-triangle-exclamation"></i> Clé(s) manquante(s)</span>'}
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+        ${(p.keys || []).map(k => `
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;font-size:12px;font-family:monospace;background:var(--card);border:1px solid var(--border)">
+            <span>${k.key}</span>
+            ${k.configured
+              ? '<span style="color:var(--success);font-weight:700">✓ Configurée</span>'
+              : '<span style="color:var(--danger);font-weight:700">✗ Manquante</span>'}
+          </span>
+        `).join('')}
+      </div>
+    </div>`).join('') || 'Aucun agrégateur';
+}
+
+async function loadGateway() {
+  document.getElementById('gateway-routing').innerHTML = '<div class="db-loader"><div class="db-spinner"></div></div>';
+  document.getElementById('gateway-webhooks').innerHTML = '<div class="db-loader"><div class="db-spinner"></div></div>';
+  try {
+    const d = await api('/gateway-status/');
+    renderGatewayData(d);
+  } catch (e) {
+    toast(e.message, 'error');
+    document.getElementById('gateway-routing').innerHTML = `<div class="db-empty"><i class="fa-solid fa-xmark"></i><p>${e.message}</p></div>`;
+    document.getElementById('gateway-webhooks').innerHTML = '';
+  }
+}
+
+// ================================================================ PAGINATION
+function renderPagination(containerId, page, total, perPage, loader) {
+  const totalPages = Math.ceil(total / perPage);
+  const el = document.getElementById(containerId);
+  el.innerHTML = `
+    <span>Total : <strong>${total}</strong></span>
+    <div class="db-pagination-btns">
+      <button class="db-page-btn" onclick="${loader.name}(${page - 1})" ${page <= 1 ? 'disabled' : ''}>
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <span class="db-page-btn active">${page} / ${totalPages}</span>
+      <button class="db-page-btn" onclick="${loader.name}(${page + 1})" ${page >= totalPages ? 'disabled' : ''}>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>`;
+}
+
+// ================================================================ SECTION LOADERS MAP
+const loaders = {
+  dash:     () => loadDash(),
+  services: () => { if (!_services.length) loadServices(); else loadServices(); },
+  accounts: () => loadAccounts(),
+  offers:   () => loadOffers(),
+  trending: () => loadTrending(),
+  clients:    () => loadClients(1),
+  payments:   () => loadPayments(1),
+  accounting: () => loadAccounting(),
+  gateway:    () => loadGateway(),
+};
+
+// ================================================================ INIT
+(async () => {
+  // Load services first (needed for account/offer forms)
+  try { [_services, _plans] = await Promise.all([api('/services/'), api('/plans/')]); } catch {}
+  loadDash();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1192 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#2F2A6B">
+  <title>Mes abonnements | zolstrim</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'portal/img/zolstrim-icon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+  <link rel="stylesheet" href="{% static 'portal/fontawesome/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'portal/portal.css' %}?v=14">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand-wrap">
+        <a class="brand" href="/">
+          <img src="{% static 'portal/img/zolstrim-icon.svg' %}" alt="" class="brand-icon" width="26" height="31">
+          <span class="brand-wordmark">zolstr<span class="brand-i">ı</span>m</span>
+        </a>
+        <span id="live-dot" class="live-dot" title="Plateforme active" aria-hidden="true"></span>
+      </div>
+      <div id="guest-nav" class="guest-nav" hidden>
+        <a href="#landing-offers" class="link-btn">Offres</a>
+        <button id="btn-open-login" class="btn secondary btn-sm" type="button">Se connecter</button>
+        <button id="btn-open-register" class="btn primary btn-sm" type="button">Créer un compte</button>
+      </div>
+      <div id="user-nav" class="user-nav" hidden>
+        <div class="user-chip" id="user-chip">
+          <span class="avatar" id="user-avatar" aria-hidden="true"></span>
+          <span class="user-name" id="user-short-name"></span>
+        </div>
+        <button id="btn-refresh" class="icon-action-btn" type="button" aria-label="Actualiser les données" title="Actualiser">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19"/></svg>
+        </button>
+        <button id="logout" class="link-btn" type="button">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Vue publique : Landing Page style Netflix -->
+    <section id="view-login" class="nf-landing" hidden>
+      <!-- HERO PLEIN ÉCRAN AVEC MUR D'AFFICHES ANIMÉES -->
+      <div class="nf-hero">
+        <div class="nf-poster-wall" aria-hidden="true">
+          <div class="nf-marquee-col up">
+            <div class="nf-marquee-track">
+              <img src="{% static 'portal/img/posters/black-clover.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/dragon-ball.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/solo-leveling.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/black-clover.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/dragon-ball.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/solo-leveling.jpg' %}" alt="">
+            </div>
+          </div>
+          <div class="nf-marquee-col down">
+            <div class="nf-marquee-track">
+              <img src="{% static 'portal/img/posters/demon-slayer.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/stranger-things.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/one-piece.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/demon-slayer.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/stranger-things.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/one-piece.jpg' %}" alt="">
+            </div>
+          </div>
+          <div class="nf-marquee-col up">
+            <div class="nf-marquee-track">
+              <img src="{% static 'portal/img/posters/squid-game.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/black-clover.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/wednesday.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/squid-game.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/black-clover.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/wednesday.jpg' %}" alt="">
+            </div>
+          </div>
+          <div class="nf-marquee-col down">
+            <div class="nf-marquee-track">
+              <img src="{% static 'portal/img/posters/dragon-ball.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/witcher.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/solo-leveling.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/dragon-ball.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/witcher.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/solo-leveling.jpg' %}" alt="">
+            </div>
+          </div>
+          <div class="nf-marquee-col up">
+            <div class="nf-marquee-track">
+              <img src="{% static 'portal/img/posters/one-piece.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/demon-slayer.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/stranger-things.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/one-piece.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/demon-slayer.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/stranger-things.jpg' %}" alt="">
+            </div>
+          </div>
+          <div class="nf-marquee-col down">
+            <div class="nf-marquee-track">
+              <img src="{% static 'portal/img/posters/wednesday.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/black-clover.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/squid-game.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/wednesday.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/black-clover.jpg' %}" alt="">
+              <img src="{% static 'portal/img/posters/squid-game.jpg' %}" alt="">
+            </div>
+          </div>
+        </div>
+        <div class="nf-hero-overlay" aria-hidden="true"></div>
+
+        <div class="nf-hero-content">
+          <span class="nf-social-proof">
+            <i class="fa-solid fa-fire" aria-hidden="true"></i>
+            +2 400 abonnés actifs • Accès immédiat 24h/24
+          </span>
+          <h1 tabindex="-1">Films, séries et animés en illimité, et bien plus.</h1>
+          <p class="nf-hero-price">À partir de 900 FCFA/mois. Annulable à tout moment.</p>
+          <p class="nf-hero-prompt">Prêt à regarder ? Saisis ton adresse e-mail pour créer ton compte ou choisis ton abonnement ci-dessous.</p>
+
+          <form id="hero-email-form" class="nf-email-bar" novalidate>
+            <input id="hero-email-input" type="email" autocomplete="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail">
+            <button type="submit" class="btn-nf-cta">
+              <span>Commencer</span>
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </form>
+
+          <div class="nf-hero-guarantees">
+            <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Profil &amp; PIN privés</span>
+            <span><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> MTN Money &amp; Orange Money</span>
+            <span><i class="fa-solid fa-bolt" aria-hidden="true"></i> Activation en 30 sec</span>
+            <span><i class="fa-solid fa-tv" aria-hidden="true"></i> TV, Mobile &amp; PC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nf-curve" aria-hidden="true"></div>
+
+      <!-- SECTION 1 : TENDANCES DU MOMENT (ANIMÉS & SÉRIES/FILMS) -->
+      <div class="nf-section">
+        <div class="nf-sec-header">
+          <div>
+            <h2>Tendances du moment</h2>
+            <p class="nf-sec-sub">Ne rate aucun nouvel épisode — tout est inclus dès ton activation.</p>
+          </div>
+          <div class="chips-scroll" id="nf-trending-chips">
+            <button class="chip-filter active" type="button" data-trend="all">Tout</button>
+            <button class="chip-filter" type="button" data-trend="anime">Animés du moment</button>
+            <button class="chip-filter" type="button" data-trend="series">Films &amp; Séries</button>
+          </div>
+        </div>
+
+        <div class="nf-trending-wrap">
+          <button id="trend-prev" class="nf-carousel-btn prev" type="button" aria-label="Défiler vers la gauche">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <div class="nf-trending-row" id="nf-trending-row"></div>
+          <button id="trend-next" class="nf-carousel-btn next" type="button" aria-label="Défiler vers la droite">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 2 : ABONNEMENTS & OFFRES MIS EN AVANT -->
+      <div id="landing-offers" class="nf-section nf-offers-highlight">
+        <div class="nf-sec-header centered">
+          <span class="nf-eyebrow-pill"><i class="fa-solid fa-crown" aria-hidden="true"></i> Paiement MTN Money &amp; Orange Money</span>
+          <h2>Choisis ton abonnement et regarde dès maintenant</h2>
+          <p class="nf-sec-sub">Profil privé avec code PIN inclus. Règle facilement par <strong>MTN Money</strong> ou <strong>Orange Money</strong> et profite des packs mixtes Crunchyroll + Netflix.</p>
+        </div>
+
+        <div class="nf-filter-wrap">
+          <div class="chips-scroll" id="landing-offer-chips">
+            <button class="chip-filter active" type="button" data-offer-type="all">Toutes les offres</button>
+            <button class="chip-filter" type="button" data-offer-type="crunchyroll">Crunchyroll</button>
+            <button class="chip-filter" type="button" data-offer-type="netflix">Netflix</button>
+            <button class="chip-filter" type="button" data-offer-type="mixte">Offres mixtes (-14%)</button>
+          </div>
+        </div>
+
+        <div id="landing-offers-grid" class="offers-grid"></div>
+      </div>
+
+      <!-- SECTION 3 : PLUS DE RAISONS DE NOUS REJOINDRE -->
+      <div class="nf-section">
+        <h2 class="nf-sec-title-only">Plus de raisons de nous rejoindre</h2>
+        <div class="nf-reasons-grid">
+          <div class="nf-reason-card">
+            <h3>Regarde sur ta TV</h3>
+            <p>Compatible Smart TV, PlayStation, Xbox, Chromecast, smartphone, tablette et ordinateur.</p>
+            <i class="fa-solid fa-tv nf-reason-icon" aria-hidden="true"></i>
+          </div>
+          <div class="nf-reason-card">
+            <h3>Profil verrouillé par PIN</h3>
+            <p>Ton propre profil dédié avec ton code PIN personnel pour protéger tes historiques et favoris.</p>
+            <i class="fa-solid fa-lock nf-reason-icon" aria-hidden="true"></i>
+          </div>
+          <div class="nf-reason-card">
+            <h3>Identifiants immédiats</h3>
+            <p>Dès ton paiement validé, ton e-mail, mot de passe et code PIN s'affichent instantanément.</p>
+            <i class="fa-solid fa-bolt nf-reason-icon" aria-hidden="true"></i>
+          </div>
+          <div class="nf-reason-card">
+            <h3>Zéro engagement</h3>
+            <p>Renouvelle quand tu veux pour 1, 3 ou 6 mois avec jusqu'à -10% de remise automatique.</p>
+            <i class="fa-solid fa-circle-check nf-reason-icon" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4 : FAQ STYLE NETFLIX -->
+      <div class="nf-section nf-faq-section">
+        <h2 class="nf-sec-title-only">Questions fréquentes</h2>
+        <div class="nf-faq-list">
+          <details class="nf-faq-item">
+            <summary>Qu'est-ce que zolstrim ?</summary>
+            <div class="nf-faq-body">zolstrim te donne accès aux meilleures plateformes (Crunchyroll, Netflix et packs mixtes) à prix réduit, avec un profil privé, un code PIN personnel et un tableau de bord complet pour gérer tes appareils.</div>
+          </details>
+          <details class="nf-faq-item">
+            <summary>Combien de temps faut-il pour recevoir mes identifiants ?</summary>
+            <div class="nf-faq-body">Moins d'une minute ! Tu choisis ton offre, tu crées ton compte avec ton nom, prénom, téléphone et e-mail, tu valides le paiement et tes identifiants + code PIN apparaissent aussitôt à l'écran.</div>
+          </details>
+          <details class="nf-faq-item">
+            <summary>Quels animés et séries sont disponibles ?</summary>
+            <div class="nf-faq-body">Tu accèdes à l'intégralité des catalogues : Black Clover, Dragon Ball, Solo Leveling, Demon Slayer, One Piece sur Crunchyroll, ainsi que Squid Game, Stranger Things, Mercredi et tous les films et séries Netflix.</div>
+          </details>
+          <details class="nf-faq-item">
+            <summary>Puis-je changer d'appareil à tout moment ?</summary>
+            <div class="nf-faq-body">Oui, depuis l'onglet Appareils de ton espace client, tu peux ajouter ou supprimer tes appareils en un clic.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vue principale connectée -->
+    <section id="view-home" hidden>
+      <!-- En-tête de bienvenue & métriques -->
+      <div class="dash-hero">
+        <div class="dash-welcome">
+          <h1 id="greeting" tabindex="-1"></h1>
+          <p id="lead" class="lead"></p>
+        </div>
+        <div class="quick-stats" id="quick-stats">
+          <div class="stat-card" id="stat-subs-card">
+            <span class="stat-icon" aria-hidden="true"><i class="fa-solid fa-tv"></i></span>
+            <div class="stat-meta">
+              <span class="stat-val" id="stat-active-subs">-</span>
+              <span class="stat-label">Abonnements actifs</span>
+            </div>
+          </div>
+          <div class="stat-card" id="stat-due-card">
+            <span class="stat-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+            <div class="stat-meta">
+              <span class="stat-val" id="stat-due-val">-</span>
+              <span class="stat-label" id="stat-due-label">Prochaine échéance</span>
+            </div>
+          </div>
+          <div class="stat-card" id="stat-spent-card">
+            <span class="stat-icon" aria-hidden="true"><i class="fa-solid fa-credit-card"></i></span>
+            <div class="stat-meta">
+              <span class="stat-val" id="stat-total-spent">-</span>
+              <span class="stat-label">Total investi</span>
+            </div>
+          </div>
+          <div class="stat-card" id="stat-device-card">
+            <span class="stat-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+            <div class="stat-meta">
+              <span class="stat-val" id="stat-devices-count">-</span>
+              <span class="stat-label">Écran sous contrôle</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre d'onglets de navigation -->
+      <nav class="nav-tabs" aria-label="Sections de l'espace client">
+        <button class="tab-btn active" id="tab-btn-offers" type="button" role="tab" aria-selected="true" aria-controls="panel-offers">
+          <i class="fa-solid fa-tags" aria-hidden="true"></i>
+          <span class="tab-label-text">Offres</span>
+          <span class="tab-badge" id="badge-offers-count">0</span>
+        </button>
+        <button class="tab-btn" id="tab-btn-subs" type="button" role="tab" aria-selected="false" aria-controls="panel-subs">
+          <i class="fa-solid fa-tv" aria-hidden="true"></i>
+          <span class="tab-label-text">Abonnements</span>
+          <span class="tab-badge" id="badge-subs-count">0</span>
+        </button>
+        <button class="tab-btn" id="tab-btn-payments" type="button" role="tab" aria-selected="false" aria-controls="panel-payments">
+          <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+          <span class="tab-label-text">Paiements</span>
+          <span class="tab-badge" id="badge-payments-count">0</span>
+        </button>
+        <button class="tab-btn" id="tab-btn-devices" type="button" role="tab" aria-selected="false" aria-controls="panel-devices">
+          <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
+          <span class="tab-label-text">Appareils</span>
+          <span class="tab-badge" id="badge-devices-count">0</span>
+        </button>
+        <button class="tab-btn" id="tab-btn-account" type="button" role="tab" aria-selected="false" aria-controls="panel-account">
+          <i class="fa-solid fa-user" aria-hidden="true"></i>
+          <span class="tab-label-text">Compte</span>
+        </button>
+      </nav>
+
+      <!-- PANNEAU 1 : OFFRES & PACKS MIXTES -->
+      <section id="panel-offers" role="tabpanel" aria-labelledby="tab-btn-offers">
+        <div class="section-intro">
+          <div>
+            <h2>Nos Offres &amp; Packs Mixtes</h2>
+            <p class="section-desc">Découvre nos abonnements Crunchyroll, Netflix et nos packs combinés à tarif réduit.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar offers-filter-bar">
+          <div class="filters-row">
+            <div class="filter-group">
+              <span class="filter-label">Catégorie d'offre :</span>
+              <div class="chips-scroll" id="offer-type-chips">
+                <button class="chip-filter active" type="button" data-offer-type="all">Toutes les offres</button>
+                <button class="chip-filter" type="button" data-offer-type="crunchyroll">Crunchyroll</button>
+                <button class="chip-filter" type="button" data-offer-type="netflix">Netflix</button>
+                <button class="chip-filter" type="button" data-offer-type="mixte">Offres mixtes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="offers-grid" class="offers-grid"></div>
+      </section>
+
+      <!-- PANNEAU 2 : ABONNEMENTS -->
+      <section id="panel-subs" role="tabpanel" aria-labelledby="tab-btn-subs" hidden>
+        <!-- Barre de filtres et recherche interactive -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="sub-search" type="search" placeholder="Rechercher un service, un profil..." aria-label="Recherche">
+            <button id="sub-search-clear" class="clear-btn" type="button" aria-label="Effacer la recherche" hidden>×</button>
+          </div>
+          
+          <div class="filters-row">
+            <!-- Filtre par type / catégorie de service -->
+            <div class="filter-group">
+              <span class="filter-label">Type de service :</span>
+              <div class="chips-scroll" id="category-chips">
+                <button class="chip-filter active" type="button" data-filter-type="category" data-val="all">Tous les types</button>
+              </div>
+            </div>
+
+            <!-- Filtre par statut / état de contrôle -->
+            <div class="filter-group">
+              <span class="filter-label">Statut & Contrôle :</span>
+              <div class="chips-scroll" id="status-chips">
+                <button class="chip-filter active" type="button" data-filter-type="status" data-val="all">Tous</button>
+                <button class="chip-filter" type="button" data-filter-type="status" data-val="active">Actifs</button>
+                <button class="chip-filter" type="button" data-filter-type="status" data-val="due_soon">À renouveler (Urgent)</button>
+                <button class="chip-filter" type="button" data-filter-type="status" data-val="suspended">Suspendus</button>
+                <button class="chip-filter" type="button" data-filter-type="status" data-val="ended">Terminés</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-status-info">
+            <span id="filter-results-count">Chargement…</span>
+            <button id="btn-reset-filters" class="link-muted-btn" type="button" hidden>Réinitialiser les filtres</button>
+          </div>
+        </div>
+
+        <div id="tickets" class="tickets-grid"></div>
+        <div id="search-empty" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <p class="empty-title">Aucun abonnement ne correspond à vos filtres</p>
+          <p class="empty-desc">Essaie d'effacer les filtres ou la recherche pour afficher tous tes abonnements.</p>
+          <button id="empty-reset-btn" class="btn secondary" type="button">Réinitialiser les filtres</button>
+        </div>
+        <div id="empty" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true"><i class="fa-solid fa-ticket"></i></span>
+          <p class="empty-title">Tu n'as aucun abonnement pour l'instant</p>
+          <p class="empty-desc">Contacte-nous sur WhatsApp pour obtenir ton profil streaming Crunchyroll, Netflix ou autre.</p>
+          <a class="btn primary" id="empty-whatsapp-btn" rel="noopener">Commander un profil</a>
+        </div>
+      </section>
+
+      <!-- PANNEAU 2 : HISTORIQUE DES PAIEMENTS -->
+      <section id="panel-payments" role="tabpanel" aria-labelledby="tab-btn-payments" hidden>
+        <div class="section-intro">
+          <div>
+            <h2>Historique & Logs des Paiements</h2>
+            <p class="section-desc">Consulte l'historique complet de tes règlements, frais d'opérateurs et confirmations.</p>
+          </div>
+          <div class="payments-stats-summary" id="payments-summary">
+            <span class="summary-pill ok" id="summary-success-count">0 validés</span>
+            <span class="summary-pill" id="summary-pending-count">0 en attente</span>
+          </div>
+        </div>
+
+        <!-- Filtres des paiements -->
+        <div class="filter-bar payments-filter-bar">
+          <div class="filters-row">
+            <div class="filter-group">
+              <span class="filter-label">Statut :</span>
+              <div class="chips-scroll" id="pay-status-chips">
+                <button class="chip-filter active" type="button" data-pay-filter="status" data-val="all">Tous</button>
+                <button class="chip-filter" type="button" data-pay-filter="status" data-val="success">Confirmés</button>
+                <button class="chip-filter" type="button" data-pay-filter="status" data-val="pending">En attente</button>
+                <button class="chip-filter" type="button" data-pay-filter="status" data-val="failed">Échoués</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">Opérateur :</span>
+              <div class="chips-scroll" id="pay-operator-chips">
+                <button class="chip-filter active" type="button" data-pay-filter="operator" data-val="all">Tous</button>
+                <button class="chip-filter" type="button" data-pay-filter="operator" data-val="mtn">MTN MoMo</button>
+                <button class="chip-filter" type="button" data-pay-filter="operator" data-val="orange">Orange Money</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="payments-list" class="payments-list"></div>
+        <div id="payments-empty" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+          <p class="empty-title">Aucun paiement trouvé</p>
+          <p class="empty-desc">Aucune transaction enregistrée avec ces filtres.</p>
+        </div>
+      </section>
+
+      <!-- PANNEAU 3 : APPAREILS & CONTRÔLE -->
+      <section id="panel-devices" role="tabpanel" aria-labelledby="tab-btn-devices" hidden>
+        <div class="section-intro">
+          <div>
+            <h2>Mes Appareils &amp; Sécurité</h2>
+            <p class="section-desc">Un appareil peut être lié à plusieurs profils, mais chaque profil n'est lié qu'à un seul appareil.</p>
+          </div>
+          <button id="btn-open-add-device" class="btn primary" type="button">+ Ajouter un appareil</button>
+        </div>
+
+        <div class="security-banner">
+          <div class="sec-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></div>
+          <div class="sec-content">
+            <strong>Règle d'or du profil partagé</strong>
+            <p>Ton abonnement est strictement réservé à 1 seul écran à la fois. La détection d'appareils non autorisés ou le partage d'identifiants entraîne la coupure immédiate du profil sans remboursement.</p>
+          </div>
+        </div>
+
+        <div class="devices-section">
+          <h3>Appareils enrôlés &amp; sous contrôle</h3>
+          <p class="help-text">Filtre tes appareils par service ou ajoute/supprime un appareil :</p>
+
+          <div class="filter-bar devices-filter-bar">
+            <div class="filters-row">
+              <div class="filter-group">
+                <span class="filter-label">Filtrer par service :</span>
+                <div class="chips-scroll" id="device-service-chips">
+                  <button class="chip-filter active" type="button" data-device-service="all">Tous les services</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="devices-list" class="devices-grid"></div>
+          <div id="devices-empty" class="empty-state-mini" hidden>
+            <p>Aucun appareil trouvé pour ce filtre. Ajoute un nouvel appareil pour commencer.</p>
+          </div>
+        </div>
+
+        <div class="security-logs-section">
+          <h3>Journal des accès aux identifiants (Audit)</h3>
+          <p class="help-text">Chaque affichage de mot de passe est consigné pour ta sécurité :</p>
+          <div id="security-logs-list" class="logs-list"></div>
+          <div id="security-logs-empty" class="empty-state-mini" hidden>
+            <p>Aucune consultation récente enregistrée.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANNEAU 4 : MON COMPTE & ASSISTANCE -->
+      <section id="panel-account" role="tabpanel" aria-labelledby="tab-btn-account" hidden>
+        <div class="account-grid">
+          <div class="card account-info-card">
+            <h3>Profil Client</h3>
+            <dl class="account-details">
+              <div class="acc-row">
+                <dt>Nom complet</dt>
+                <dd id="acc-name">-</dd>
+              </div>
+              <div class="acc-row">
+                <dt>Adresse e-mail</dt>
+                <dd id="acc-email">-</dd>
+              </div>
+              <div class="acc-row">
+                <dt>Numéro WhatsApp</dt>
+                <dd><span id="acc-phone">-</span> <span class="badge-mini ok" id="acc-phone-badge">Vérifié</span></dd>
+              </div>
+              <div class="acc-row">
+                <dt>Statut du compte</dt>
+                <dd><span class="badge-mini" id="acc-status-badge">Actif</span></dd>
+              </div>
+              <div class="acc-row">
+                <dt>Date d'inscription</dt>
+                <dd id="acc-since">-</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="card support-card">
+            <h3>Assistance & Commandes</h3>
+            <p>Une question, un souci avec ton profil ou envie d'ajouter un nouveau service ? Écris directement à notre équipe :</p>
+            <a id="btn-direct-whatsapp" class="btn whatsapp-btn block" target="_blank" rel="noopener">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+              <span>Contacter le support WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="card password-change-card">
+          <h3><i class="fa-solid fa-lock" aria-hidden="true"></i> Sécurité &amp; Mot de passe</h3>
+          <p class="help-text">Modifie ton mot de passe de connexion à l'espace client à tout moment.</p>
+          <form id="change-pw-form" novalidate>
+            <div class="two-cols">
+              <div class="form-group">
+                <label for="cpw-current">Mot de passe actuel</label>
+                <input id="cpw-current" type="password" autocomplete="current-password" placeholder="Mot de passe actuel" required>
+              </div>
+              <div class="form-group">
+                <label for="cpw-new">Nouveau mot de passe (min. 6 car.)</label>
+                <input id="cpw-new" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="cpw-confirm">Confirmer le nouveau mot de passe</label>
+              <input id="cpw-confirm" type="password" autocomplete="new-password" placeholder="Répète le nouveau mot de passe" required>
+            </div>
+            <p id="cpw-error" class="error" role="alert" hidden></p>
+            <button id="cpw-submit" class="btn primary" type="submit">Mettre à jour le mot de passe</button>
+          </form>
+        </div>
+
+        <div class="faq-section">
+          <h3>Questions fréquentes</h3>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Comment me connecter à mon compte streaming ?</summary>
+              <div class="faq-body">Clique sur « Voir mes identifiants » sur ton abonnement, copie l'e-mail et le mot de passe, puis connecte-toi sur l'application ou le site du service. Sélectionne <strong>uniquement</strong> le profil qui t'est attribué.</div>
+            </details>
+            <details class="faq-item">
+              <summary>Que faire si le mot de passe a changé ?</summary>
+              <div class="faq-body">Par mesure de sécurité, nous renouvelons périodiquement les mots de passe. Il te suffit de revenir sur ton espace zolstrim et de recliquer sur « Voir mes identifiants » pour obtenir le nouveau mot de passe à jour.</div>
+            </details>
+            <details class="faq-item">
+              <summary>Comment fonctionne le renouvellement mensuel ?</summary>
+              <div class="faq-body">Tu peux payer à tout moment avant l'échéance via MTN MoMo ou Orange Money. Le paiement ajoute immédiatement 1 mois supplémentaire à ta date d'échéance actuelle sans perdre un seul jour.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Support flottant / bas de page -->
+    <p id="support" class="support" hidden>
+      <a id="support-link" rel="noopener">Besoin d'aide ? Écris-nous sur WhatsApp</a>
+    </p>
+    <noscript><p class="error">Ce site a besoin de JavaScript pour fonctionner.</p></noscript>
+  </main>
+
+  <!-- TEMPLATE : Billet d'abonnement -->
+  <template id="ticket-tpl">
+    <article class="ticket" data-sub-id="">
+      <div class="ticket-main">
+        <div class="ticket-head">
+          <div class="service-meta">
+            <span class="service-category-tag"></span>
+            <h2 class="service"></h2>
+            <span class="plan-name"></span>
+          </div>
+          <span class="badge"><span class="dot" aria-hidden="true"></span><span class="badge-text"></span></span>
+        </div>
+        
+        <div class="profile-box">
+          <span class="profile-label">Profil attribué :</span>
+          <div class="profile-val-row">
+            <strong class="profile-name"></strong>
+            <button class="btn-copy-mini" type="button" title="Copier le nom du profil" aria-label="Copier le nom du profil">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copier</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Jauge d'échéance visuelle -->
+        <div class="due-progress-wrap" aria-hidden="true">
+          <div class="due-progress-bar"><div class="due-progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="tear" aria-hidden="true"></div>
+
+      <div class="ticket-stub">
+        <div class="stub-details">
+          <div class="due">
+            <span class="due-label">Prochaine échéance</span>
+            <span class="due-date"></span>
+            <span class="due-rel"></span>
+          </div>
+          <div class="price-tag">
+            <span class="price-val"></span>
+            <span class="price-period">/ mois</span>
+          </div>
+        </div>
+
+        <p class="note" hidden></p>
+
+        <div class="actions">
+          <button class="btn secondary act-creds" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Voir mes identifiants</span>
+          </button>
+          <button class="btn primary act-pay" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="act-pay-text"></span>
+          </button>
+        </div>
+
+        <div class="ticket-footer">
+          <span class="ref">Réf. <strong class="ref-id"></strong></span>
+          <span class="streams-info">1 écran simultané</span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <!-- TEMPLATE : Ligne / Carte de paiement -->
+  <template id="payment-card-tpl">
+    <div class="payment-card">
+      <div class="pay-card-left">
+        <div class="pay-operator-badge"></div>
+        <div class="pay-main-info">
+          <div class="pay-service-row">
+            <strong class="pay-service"></strong>
+            <span class="pay-profile"></span>
+          </div>
+          <div class="pay-time-row">
+            <time class="pay-date"></time>
+            <span class="pay-ref"></span>
+          </div>
+        </div>
+      </div>
+      <div class="pay-card-right">
+        <div class="pay-amount-box">
+          <strong class="pay-total"></strong>
+          <span class="pay-fee-breakdown"></span>
+        </div>
+        <div class="pay-status-col">
+          <span class="pay-badge"></span>
+          <button class="btn-retry-pay" type="button" hidden>Réessayer</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- TEMPLATE : Appareil enrôlé -->
+  <template id="device-card-tpl">
+    <div class="device-card">
+      <div class="device-card-main">
+        <div class="device-icon-wrap" aria-hidden="true"><i class="device-icon fa-solid fa-mobile-screen-button"></i></div>
+        <div class="device-info">
+          <strong class="device-name"></strong>
+          <span class="device-meta-type"></span>
+          <div class="device-profiles-tags"></div>
+          <span class="device-dates"></span>
+        </div>
+      </div>
+      <div class="device-card-actions">
+        <span class="device-badge ok">Autorisé</span>
+        <button class="btn-delete-device" type="button" title="Supprimer cet appareil">Supprimer</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- TEMPLATE : Journal de sécurité -->
+  <template id="log-item-tpl">
+    <div class="log-item">
+      <div class="log-dot ok" aria-hidden="true"></div>
+      <div class="log-content">
+        <div class="log-header-row">
+          <strong class="log-service"></strong>
+          <time class="log-time"></time>
+        </div>
+        <span class="log-desc">Identifiants affichés et masqués avec succès</span>
+      </div>
+    </div>
+  </template>
+
+  <!-- MODAL : Identifiants de connexion -->
+  <dialog id="creds" aria-labelledby="creds-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-row">
+          <span class="sheet-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+          <div>
+            <h2 id="creds-title">Identifiants de connexion</h2>
+            <p class="sheet-subtitle">À utiliser uniquement sur ton appareil enrôlé</p>
+          </div>
+        </div>
+        <button id="creds-close" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <div class="creds-notice">
+        <span>Connecte-toi chez le service puis choisis exclusivement le profil <strong id="cred-profile"></strong>.</span>
+      </div>
+
+      <dl class="fields">
+        <div class="field">
+          <dt>E-mail du compte</dt>
+          <dd>
+            <code id="cred-email"></code>
+            <button class="chip" type="button" data-copy="email" title="Copier l'e-mail">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copier</span>
+            </button>
+          </dd>
+        </div>
+        <div class="field field-password">
+          <dt>Mot de passe du compte</dt>
+          <dd>
+            <code id="cred-password"></code>
+            <div class="pw-actions">
+              <button id="toggle-pw" class="chip chip-action" type="button" aria-pressed="false">Afficher</button>
+              <button class="chip" type="button" data-copy="password" title="Copier le mot de passe">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copier</span>
+              </button>
+            </div>
+          </dd>
+        </div>
+        <div class="field" id="cred-pin-field" hidden>
+          <dt>Code PIN / Mot de passe du profil</dt>
+          <dd>
+            <code id="cred-pin"></code>
+            <button class="chip" type="button" data-copy="pin" title="Copier le code PIN">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copier</span>
+            </button>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="timer-wrap">
+        <div class="timer-bar"><div id="creds-progress" class="timer-progress"></div></div>
+        <p id="creds-timer" class="timer"></p>
+      </div>
+      <p id="copy-status" class="sr-only" role="status"></p>
+    </div>
+  </dialog>
+
+  <!-- MODAL : Paiement d'abonnement -->
+  <dialog id="pay" aria-labelledby="pay-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-row">
+          <span class="sheet-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+          <div>
+            <h2 id="pay-title">Renouveler ton abonnement</h2>
+            <p class="sheet-subtitle" id="pay-subtitle">Prolonge ton accès de 1 mois instantanément</p>
+          </div>
+        </div>
+        <button id="pay-close" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <form id="pay-form" novalidate>
+        <div class="pay-summary-box">
+          <div class="pay-sum-row">
+            <span>Service</span>
+            <strong id="pay-service-name">-</strong>
+          </div>
+          <div class="pay-sum-row">
+            <span>Profil</span>
+            <span id="pay-profile-name">-</span>
+          </div>
+          <div class="pay-sum-row highlight">
+            <span>Montant net</span>
+            <strong id="pay-amount" class="pay-amount"></strong>
+          </div>
+        </div>
+
+        <fieldset class="operators">
+          <legend>Sélectionne ton opérateur Mobile Money</legend>
+          <div id="pay-operators" class="operators-grid"></div>
+        </fieldset>
+
+        <div class="form-group pay-phone-group">
+          <label for="pay-phone">Numéro Mobile Money du payeur</label>
+          <div class="phone-input-wrap">
+            <span class="phone-prefix">+237</span>
+            <input id="pay-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="6XX XXX XXX" required>
+          </div>
+        </div>
+
+        <p id="pay-error" class="error" role="alert" hidden></p>
+
+        <div class="pay-fees-info">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span id="pay-fees-text">Les frais de l'opérateur Mobile Money peuvent s'ajouter au montant.</span>
+        </div>
+
+        <button id="pay-submit" class="btn primary block" type="submit">Valider et payer</button>
+      </form>
+
+      <div id="pay-wait" class="pay-wait-box" hidden>
+        <div class="wait-spinner" aria-hidden="true"></div>
+        <h3 id="pay-wait-title">Validation en cours…</h3>
+        <p id="pay-wait-text" class="wait" role="status"></p>
+        <p id="pay-wait-timer" class="timer"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- TEMPLATE : Carte Tendance -->
+  <template id="trending-card-tpl">
+    <article class="nf-trend-card">
+      <span class="nf-rank"></span>
+      <div class="nf-poster-box">
+        <img alt="">
+        <span class="nf-live-tag"></span>
+      </div>
+      <div class="nf-trend-meta">
+        <strong></strong>
+        <span></span>
+      </div>
+    </article>
+  </template>
+
+  <!-- TEMPLATE : Carte d'offre -->
+  <template id="offer-card-tpl">
+    <article class="offer-card">
+      <div class="offer-top">
+        <div class="offer-badges">
+          <span class="offer-type-pill"></span>
+          <span class="offer-promo-badge"></span>
+        </div>
+        <h3 class="offer-title"></h3>
+        <p class="offer-subtitle"></p>
+      </div>
+      <div class="offer-body">
+        <div class="offer-services-row"></div>
+        <div class="offer-price-row">
+          <span class="offer-old-price" hidden></span>
+          <div class="offer-price-main">
+            <strong class="offer-price"></strong>
+            <span class="offer-period">/ mois</span>
+          </div>
+        </div>
+        <ul class="offer-features"></ul>
+      </div>
+      <div class="offer-foot">
+        <span class="offer-active-pill" hidden>Déjà abonné ✓</span>
+        <button class="btn primary block offer-order-btn" type="button">Commander cette offre</button>
+      </div>
+    </article>
+  </template>
+
+  <!-- MODAL : Commande & Paiement d'une offre -->
+  <dialog id="offer-modal" aria-labelledby="offer-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-row">
+          <span class="sheet-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
+          <div>
+            <h2 id="offer-modal-title">Commander un abonnement</h2>
+            <p class="sheet-subtitle" id="offer-modal-subtitle"></p>
+          </div>
+        </div>
+        <button id="offer-modal-close" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <!-- ÉTAPE 1 : Formulaire durée + appareil + paiement -->
+      <form id="offer-checkout-form" novalidate>
+        <div class="pay-summary-box">
+          <div class="pay-sum-row">
+            <span>Offre choisie</span>
+            <strong id="offer-sum-name">-</strong>
+          </div>
+          <div class="pay-sum-row">
+            <span>Services inclus</span>
+            <span id="offer-sum-services">-</span>
+          </div>
+          <div class="pay-sum-row highlight">
+            <span>Montant net à payer</span>
+            <strong id="offer-sum-total">-</strong>
+          </div>
+        </div>
+
+        <div class="duration-picker">
+          <span class="filter-label">1. Choisis la durée :</span>
+          <div class="duration-grid" id="offer-duration-chips">
+            <button class="chip-filter active" type="button" data-months="1">1 mois</button>
+            <button class="chip-filter" type="button" data-months="3">3 mois (-5%)</button>
+            <button class="chip-filter" type="button" data-months="6">6 mois (-10%)</button>
+          </div>
+        </div>
+
+        <div class="device-picker">
+          <span class="filter-label">2. Choisis ou crée ton appareil :</span>
+          <div class="chips-scroll" id="offer-device-mode-chips">
+            <button class="chip-filter active" type="button" data-mode="existing">Appareil existant</button>
+            <button class="chip-filter" type="button" data-mode="new">+ Nouvel appareil</button>
+          </div>
+
+          <div id="offer-existing-device-box" class="form-group">
+            <label for="offer-device-select">Appareil autorisé</label>
+            <select id="offer-device-select" class="select-input"></select>
+          </div>
+
+          <div id="offer-new-device-box" class="new-device-fields" hidden>
+            <div class="form-group">
+              <label for="offer-new-dev-label">Nom de l'appareil</label>
+              <input id="offer-new-dev-label" type="text" placeholder="Ex. iPhone 15, TV Salon..." maxlength="120">
+            </div>
+            <div class="two-cols">
+              <div class="form-group">
+                <label for="offer-new-dev-type">Type</label>
+                <select id="offer-new-dev-type" class="select-input">
+                  <option value="Smartphone">Smartphone</option>
+                  <option value="Smart TV">Smart TV</option>
+                  <option value="Ordinateur">Ordinateur</option>
+                  <option value="Tablette">Tablette</option>
+                  <option value="Console">Console</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="offer-new-dev-model">Modèle (optionnel)</label>
+                <input id="offer-new-dev-model" type="text" placeholder="Ex. Galaxy S24" maxlength="60">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <fieldset class="operators">
+          <legend>3. Opérateur Mobile Money</legend>
+          <div id="offer-operators" class="operators-grid"></div>
+        </fieldset>
+
+        <div class="form-group pay-phone-group">
+          <label for="offer-phone">Numéro Mobile Money du payeur</label>
+          <div class="phone-input-wrap">
+            <span class="phone-prefix">+237</span>
+            <input id="offer-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="6XX XXX XXX" required>
+          </div>
+        </div>
+
+        <p id="offer-error" class="error" role="alert" hidden></p>
+
+        <div class="pay-fees-info">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Les frais de l'opérateur Mobile Money peuvent s'ajouter au montant.</span>
+        </div>
+
+        <button id="offer-submit" class="btn primary block" type="submit">Procéder au paiement</button>
+      </form>
+
+      <!-- ÉTAPE 2 : Attente validation paiement -->
+      <div id="offer-wait" class="pay-wait-box" hidden>
+        <div class="wait-spinner" aria-hidden="true"></div>
+        <h3>Validation du paiement en cours…</h3>
+        <p id="offer-wait-text" class="wait" role="status"></p>
+        <p id="offer-wait-timer" class="timer"></p>
+      </div>
+
+      <!-- ÉTAPE 3 : Paiement confirmé -> Identifiants + PIN profil affichés directement -->
+      <div id="offer-success-creds" hidden>
+        <div class="banner banner-success">
+          <span>Paiement confirmé ! Ton abonnement est actif. Voici tes identifiants :</span>
+        </div>
+        <div id="offer-creds-list" class="offer-creds-list"></div>
+        <button id="offer-done-btn" class="btn primary block" type="button">Voir mes abonnements</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL : Ajouter un appareil (onglet Appareils) -->
+  <dialog id="add-device-modal" aria-labelledby="add-device-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-row">
+          <span class="sheet-icon" aria-hidden="true"><i class="fa-solid fa-mobile-screen-button"></i></span>
+          <div>
+            <h2 id="add-device-title">Ajouter un appareil</h2>
+            <p class="sheet-subtitle">Enregistre un nouvel écran autorisé sur ton compte</p>
+          </div>
+        </div>
+        <button id="add-device-close" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <form id="add-device-form" novalidate>
+        <div class="form-group">
+          <label for="dev-label-input">Nom de l'appareil</label>
+          <input id="dev-label-input" type="text" placeholder="Ex. iPhone 15 Pro, Smart TV Salon..." maxlength="120" required>
+        </div>
+        <div class="two-cols">
+          <div class="form-group">
+            <label for="dev-type-input">Type d'appareil</label>
+            <select id="dev-type-input" class="select-input">
+              <option value="Smartphone">Smartphone</option>
+              <option value="Smart TV">Smart TV</option>
+              <option value="Ordinateur">Ordinateur</option>
+              <option value="Tablette">Tablette</option>
+              <option value="Console">Console</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dev-model-input">Modèle (optionnel)</label>
+            <input id="dev-model-input" type="text" placeholder="Ex. A2848" maxlength="60">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="dev-profile-input">Lier à un profil (optionnel)</label>
+          <select id="dev-profile-input" class="select-input">
+            <option value="">-- Aucun profil pour l'instant --</option>
+          </select>
+        </div>
+        <p id="add-device-error" class="error" role="alert" hidden></p>
+        <button id="add-device-submit" class="btn primary block" type="submit">Enregistrer l'appareil</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL : Connexion -->
+  <dialog id="login-modal" aria-labelledby="login-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-row">
+          <span class="sheet-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+          <div>
+            <h2 id="login-modal-title">Connexion à ton espace</h2>
+            <p class="sheet-subtitle">Accède à tes abonnements, appareils et identifiants</p>
+          </div>
+        </div>
+        <button id="login-modal-close" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="username">Numéro WhatsApp</label>
+          <input id="username" name="username" inputmode="tel" autocomplete="username" placeholder="Ex. 670000001" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Entre ton mot de passe" required>
+        </div>
+        <div class="forgot-link-row">
+          <button id="open-forgot-pw" class="link-muted-btn" type="button">Mot de passe oublié ?</button>
+        </div>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button id="login-submit" class="btn primary block" type="submit">Se connecter</button>
+      </form>
+      <p class="auth-switch-text">Pas encore de compte ? <button id="switch-to-register" class="link-muted-btn" type="button">Créer un compte</button></p>
+    </div>
+  </dialog>
+
+  <!-- MODAL : Mot de passe oublié -->
+  <dialog id="forgot-modal" aria-labelledby="forgot-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-row">
+          <span class="sheet-icon" aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
+          <div>
+            <h2 id="forgot-modal-title">Mot de passe oublié</h2>
+            <p class="sheet-subtitle">Réinitialise ton accès en 2 étapes rapides</p>
+          </div>
+        </div>
+        <button id="forgot-modal-close" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <form id="forgot-step1-form" novalidate>
+        <div class="form-group">
+          <label for="forgot-email">Adresse e-mail</label>
+          <input id="forgot-email" type="email" autocomplete="email" placeholder="Adresse e-mail" required>
+        </div>
+        <p id="forgot-step1-error" class="error" role="alert" hidden></p>
+        <button id="forgot-step1-submit" class="btn primary block" type="submit">Recevoir le code</button>
+      </form>
+
+      <form id="forgot-step2-form" novalidate hidden>
+        <div id="forgot-dev-hint" class="banner banner-info" hidden></div>
+        <div class="form-group">
+          <label for="forgot-code">Code à 6 chiffres</label>
+          <input id="forgot-code" type="text" inputmode="numeric" maxlength="10" placeholder="Ex. 123456" required>
+        </div>
+        <div class="form-group">
+          <label for="forgot-new-pw">Nouveau mot de passe (min. 6 car.)</label>
+          <input id="forgot-new-pw" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe" required>
+        </div>
+        <div class="form-group">
+          <label for="forgot-confirm-pw">Confirmer le mot de passe</label>
+          <input id="forgot-confirm-pw" type="password" autocomplete="new-password" placeholder="Répète le mot de passe" required>
+        </div>
+        <p id="forgot-step2-error" class="error" role="alert" hidden></p>
+        <div class="offer-modal-actions">
+          <button id="forgot-step2-submit" class="btn primary block" type="submit">Réinitialiser et me connecter</button>
+          <button id="forgot-back-btn" class="btn secondary block" type="button">Modifier l'adresse e-mail</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL : Création de compte express (avec ou sans offre sélectionnée) -->
+  <dialog id="register-modal" aria-labelledby="register-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-row">
+          <span class="sheet-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
+          <div>
+            <h2 id="register-modal-title">Créer mon compte</h2>
+            <p class="sheet-subtitle">Rapide et sans engagement — en moins de 30 secondes</p>
+          </div>
+        </div>
+        <button id="register-modal-close" class="icon-btn" type="button" aria-label="Fermer">×</button>
+      </div>
+
+      <div id="reg-offer-banner" class="pay-summary-box" hidden>
+        <div class="pay-sum-row">
+          <span>Offre sélectionnée</span>
+          <strong id="reg-offer-title">-</strong>
+        </div>
+        <div class="pay-sum-row highlight">
+          <span>Tarif mensuel</span>
+          <strong id="reg-offer-price">-</strong>
+        </div>
+      </div>
+
+      <form id="register-form" novalidate>
+        <div class="two-cols">
+          <div class="form-group">
+            <label for="reg-firstname">Prénom</label>
+            <input id="reg-firstname" type="text" autocomplete="given-name" placeholder="Ex. Alice" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-lastname">Nom</label>
+            <input id="reg-lastname" type="text" autocomplete="family-name" placeholder="Ex. Dupont" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Numéro de téléphone (WhatsApp)</label>
+          <input id="reg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 670000001" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Adresse e-mail</label>
+          <input id="reg-email" type="email" autocomplete="email" placeholder="alice@exemple.com" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Mot de passe (min. 6 caractères)</label>
+          <input id="reg-password" type="password" autocomplete="new-password" placeholder="Choisis un mot de passe" required>
+        </div>
+        <p id="register-error" class="error" role="alert" hidden></p>
+        <button id="register-submit" class="btn primary block" type="submit">Créer mon compte</button>
+      </form>
+      <p class="auth-switch-text">Déjà un compte ? <button id="switch-to-login" class="link-muted-btn" type="button">Se connecter</button></p>
+    </div>
+  </dialog>
+
+  <!-- NAVIGATION MOBILE (Bottom Nav) — visible uniquement < 640px -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Navigation mobile" hidden>
+    <button class="bnav-btn active" type="button" data-tab="offers" aria-label="Offres">
+      <span class="bnav-icon bnav-badge" id="bnav-badge-offers" aria-hidden="true"><i class="fa-solid fa-tags"></i></span>
+      <span class="bnav-label">Offres</span>
+    </button>
+    <button class="bnav-btn" type="button" data-tab="subs" aria-label="Abonnements">
+      <span class="bnav-icon bnav-badge" id="bnav-badge-subs" aria-hidden="true"><i class="fa-solid fa-tv"></i></span>
+      <span class="bnav-label">Abonnements</span>
+    </button>
+    <button class="bnav-btn" type="button" data-tab="payments" aria-label="Paiements">
+      <span class="bnav-icon bnav-badge" id="bnav-badge-payments" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span>
+      <span class="bnav-label">Paiements</span>
+    </button>
+    <button class="bnav-btn" type="button" data-tab="devices" aria-label="Appareils">
+      <span class="bnav-icon bnav-badge" id="bnav-badge-devices" aria-hidden="true"><i class="fa-solid fa-mobile-screen-button"></i></span>
+      <span class="bnav-label">Appareils</span>
+    </button>
+    <button class="bnav-btn" type="button" data-tab="account" aria-label="Compte">
+      <span class="bnav-icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+      <span class="bnav-label">Compte</span>
+    </button>
+  </nav>
+
+  <!-- CONTENEUR DE TOASTS FLOTTANTS -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="{% static 'portal/portal.js' %}?v=13" defer></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="icon" type="image/svg+xml" href="{% static 'portal/img/zolstrim-icon.svg' %}">
+{% endblock %}
+
+{% block branding %}
+  <h1 id="site-name">
+    <a href="{% url 'admin:index' %}" style="display:inline-flex;align-items:center;gap:8px;">
+      <img src="{% static 'portal/img/zolstrim-icon.svg' %}" alt="zolstrim" style="width:22px;height:26px;">
+      <span>zolstrim — Administration</span>
+    </a>
+  </h1>
+{% endblock %}

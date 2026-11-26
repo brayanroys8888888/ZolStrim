@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "functions": {
+    "zolstrim/wsgi.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{_tests/**,backups/**,.venv/**,DEPLOY*.md,Dockerfile,docker-compose.yml,Caddyfile,*.sh}"
+    }
+  }
+}

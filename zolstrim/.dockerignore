@@ -1,0 +1,10 @@
+.env
+.git
+.gitignore
+*.sqlite3
+__pycache__/
+*.pyc
+staticfiles/
+backups/
+_tests/
+DEPLOY.md
