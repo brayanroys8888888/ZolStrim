@@ -1,0 +1,50 @@
+databases:
+  - name: zolstrim-db
+    databaseName: zolstrim
+    user: zolstrim
+    plan: free
+
+services:
+  - type: web
+    name: zolstrim
+    runtime: python
+    rootDir: zolstrim
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py createcachetable && gunicorn zolstrim.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.3
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zolstrim-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: FERNET_KEYS
+        sync: false
+      - key: FERNET_KEY_VERSION
+        value: "1"
+      - key: ADMIN_URL
+        value: admin-xyz-zolstrim-2026/
+      - key: DASHBOARD_URL
+        value: admin-YZ-Dashboard-Zolstrim-2026/
+      - key: ADMIN_REQUIRE_2FA
+        value: "1"
+      - key: PAYMENT_ROUTING
+        value: mtn=fapshi,orange=saspay
+      - key: FAPSHI_API_USER
+        sync: false
+      - key: FAPSHI_API_KEY
+        sync: false
+      - key: SASPAY_API_KEY
+        sync: false
+      - key: SASPAY_WEBHOOK_SECRET
+        sync: false
+      - key: NOTCHPAY_PUBLIC_KEY
+        sync: false
+      - key: NOTCHPAY_WEBHOOK_HASH
+        sync: false
+      - key: PAYMENT_RETURN_URL
+        sync: false

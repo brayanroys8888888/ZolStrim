@@ -34,7 +34,7 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path("api/", include("core.api_urls")),
     path("api/admin2/", include("core.admin_urls")),
-    path("dashboard/", dashboard_view.dashboard),
+    path(settings.DASHBOARD_URL, dashboard_view.dashboard),
     path("webhooks/notchpay/", notchpay.notchpay_webhook),
     path("webhooks/saspay/", payment_webhooks.saspay_webhook),
     path("webhooks/fapshi/", payment_webhooks.fapshi_webhook),

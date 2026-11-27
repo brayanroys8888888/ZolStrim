@@ -59,6 +59,13 @@ DEBUG = env_bool("DJANGO_DEBUG", False)
 SECRET_KEY = env("DJANGO_SECRET_KEY", "cle-de-developpement-non-securisee" if DEBUG else None, required=not DEBUG)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+_RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if _RENDER_HOST:
+    if _RENDER_HOST not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_RENDER_HOST)
+    _render_origin = f"https://{_RENDER_HOST}"
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
 
 # ------------------------------------------------------------------ Applications
 INSTALLED_APPS = [
@@ -129,7 +136,7 @@ else:
 # ------------------------------------------------------------ Mots de passe, langue
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
@@ -231,7 +238,12 @@ REST_FRAMEWORK = {
 }
 
 # ---------------------------------------------------------------------- Administration
-ADMIN_URL = env("ADMIN_URL", "admin/")          # change-le : ex. "gestion-k8x2q/"
+ADMIN_URL = env("ADMIN_URL", "admin-xyz-zolstrim-2026/").lstrip("/")
+if not ADMIN_URL.endswith("/"):
+    ADMIN_URL += "/"
+DASHBOARD_URL = env("DASHBOARD_URL", "admin-YZ-Dashboard-Zolstrim-2026/").lstrip("/")
+if not DASHBOARD_URL.endswith("/"):
+    DASHBOARD_URL += "/"
 ADMIN_REQUIRE_2FA = env_bool("ADMIN_REQUIRE_2FA", not DEBUG)
 OTP_TOTP_ISSUER = "zolstrim"
 SESSION_COOKIE_AGE = 60 * 60 * 12                # 12 h
