@@ -11,7 +11,7 @@ services:
     rootDir: zolstrim
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate --noinput && python manage.py createcachetable && gunicorn zolstrim.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30
+    startCommand: python manage.py migrate --noinput && python manage.py createcachetable && python manage.py ensure_superuser && gunicorn zolstrim.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
@@ -32,6 +32,14 @@ services:
         value: admin-YZ-Dashboard-Zolstrim-2026/
       - key: ADMIN_REQUIRE_2FA
         value: "1"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: zolstrim.site,www.zolstrim.site
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://zolstrim.site,https://www.zolstrim.site
+      - key: PAYMENT_RETURN_URL
+        value: https://zolstrim.site/?paiement=retour
+      - key: DEFAULT_FROM_EMAIL
+        value: zolstrim <noreply@zolstrim.site>
       - key: PAYMENT_ROUTING
         value: mtn=fapshi,orange=saspay
       - key: FAPSHI_API_USER
@@ -45,6 +53,4 @@ services:
       - key: NOTCHPAY_PUBLIC_KEY
         sync: false
       - key: NOTCHPAY_WEBHOOK_HASH
-        sync: false
-      - key: PAYMENT_RETURN_URL
         sync: false
