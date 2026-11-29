@@ -6,7 +6,7 @@
 
 (() => {
   const CONFIG = Object.assign({
-    supportWhatsapp: "237670000000",
+    supportWhatsapp: "237692214183",
     pollMs: 3500,
     pollMax: 10,
     pushPollMax: 45,
@@ -156,7 +156,7 @@
     $("#guest-nav").hidden = name !== "login";
     $("#user-nav").hidden = name !== "home";
     $("#bottom-nav").hidden = name !== "home";
-    $("#support").hidden = name !== "home" && !CONFIG.supportWhatsapp;
+    $("#support").hidden = name !== "home";
     if (name === "login") loadPublicOffers();
     const heading = $(name === "login" ? "#view-login h1" : "#greeting");
     if (heading) heading.focus({ preventScroll: true });
@@ -1153,7 +1153,7 @@
     statusBadge.textContent = client.status === "active" ? "Compte Actif" : client.status;
     statusBadge.className = `badge-mini ${client.status === "active" ? "ok" : ""}`;
 
-    const waNum = (CONFIG.supportWhatsapp || "237670000000").replace(/\D/g, "");
+    const waNum = (CONFIG.supportWhatsapp || "237692214183").replace(/\D/g, "");
     const msg = encodeURIComponent(`Bonjour zolstrim, je suis ${client.full_name || "un client"} (WhatsApp: ${client.whatsapp || ""}). J'ai une question concernant mes abonnements.`);
     $("#btn-direct-whatsapp").href = `https://wa.me/${waNum}?text=${msg}`;
     $("#empty-whatsapp-btn").href = `https://wa.me/${waNum}?text=${msg}`;

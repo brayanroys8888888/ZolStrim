@@ -31,6 +31,8 @@ def healthz(request):
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="portal.html")),
+    path("conditions/", TemplateView.as_view(template_name="conditions.html"), name="conditions"),
+    path("confidentialite/", TemplateView.as_view(template_name="confidentialite.html"), name="confidentialite"),
     path(settings.ADMIN_URL, admin.site.urls),
     path("api/", include("core.api_urls")),
     path("api/admin2/", include("core.admin_urls")),

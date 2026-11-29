@@ -9,8 +9,8 @@
   --bg-card: #FFFFFF;
   --bg-subtle: #ECE8F7;
   --ink: #141130;
-  --ink-secondary: #524E75;
-  --muted: #736E99;
+  --ink-secondary: #2F2B52;
+  --muted: #4E4970;
 
   --ticket: #262058;
   --ticket-gradient: linear-gradient(135deg, #262058 0%, #372F7D 100%);
@@ -244,7 +244,7 @@ input:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 
 /* ========================================================================== */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 2.875rem; padding: 0.625rem 1.25rem;
+  min-height: 3rem; padding: 0.625rem 1.25rem;
   font: inherit; font-size: 1rem; font-weight: 700; border-radius: var(--radius-md); cursor: pointer;
   border: 2px solid transparent; text-decoration: none;
   transition: all 0.18s ease; user-select: none;
@@ -425,14 +425,14 @@ input:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 
 
 .chip-filter {
   display: inline-flex; align-items: center; gap: 0.3rem;
-  padding: 0.4rem 0.75rem; border-radius: var(--radius-full);
+  padding: 0.5rem 0.9rem; border-radius: var(--radius-full);
   border: 1.5px solid var(--border); background: var(--bg-card);
-  color: var(--ink-secondary); font: inherit; font-size: 0.8rem; font-weight: 600;
+  color: var(--ink-secondary); font: inherit; font-size: 0.9rem; font-weight: 700;
   cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  min-height: 2.25rem; /* touch target confortable */
+  min-height: 3rem; /* touch target >= 48px */
 }
-@media (min-width: 480px) { .chip-filter { padding: 0.4rem 0.85rem; font-size: 0.85rem; } }
+@media (min-width: 480px) { .chip-filter { padding: 0.5rem 1rem; font-size: 0.95rem; } }
 .chip-filter:hover { background: var(--bg-subtle); color: var(--ticket); }
 .chip-filter.active {
   background: var(--ticket); color: #fff; border-color: var(--ticket);
@@ -1006,7 +1006,7 @@ code {
   margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: #fff;
 }
 .offer-subtitle {
-  margin: 0.25rem 0 0; font-size: 0.85rem; color: rgba(255, 255, 255, 0.88); font-weight: 500;
+  margin: 0.25rem 0 0; font-size: 1rem; color: rgba(255, 255, 255, 0.94); font-weight: 500;
 }
 
 .offer-body {
@@ -1039,7 +1039,7 @@ code {
 }
 .offer-features li {
   display: flex; align-items: flex-start; gap: 0.45rem;
-  font-size: 0.85rem; color: var(--ink-secondary); font-weight: 600; line-height: 1.35;
+  font-size: 1rem; color: var(--ink-secondary); font-weight: 600; line-height: 1.45;
 }
 .offer-features li::before {
   content: "✓"; color: var(--ok); font-weight: 800; flex: none;
@@ -1125,18 +1125,31 @@ code {
 /* ========================================================================== */
 /* LANDING PAGE PUBLIQUE & VISUELS                                              */
 /* ========================================================================== */
-.guest-nav { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
-.btn-sm { min-height: 2.25rem; padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+.guest-nav { display: flex; align-items: center; gap: 0.45rem; margin-left: auto; }
+.btn-sm {
+  min-height: 2.5rem; padding: 0.4rem 0.75rem; font-size: 0.85rem;
+  white-space: nowrap;
+}
 
-/* Masquer le lien "Offres" et le bouton "Connexion" sur très petits écrans */
+/* Sur petit écran : lien "Offres" masqué, "Se connecter" compact en texte, "Créer un compte" sur 1 ligne */
 .guest-nav .link-btn { display: none; }
-.guest-nav #btn-open-login { display: none; }
-@media (min-width: 400px) {
-  .guest-nav #btn-open-login { display: inline-flex; }
+.guest-nav #btn-open-login {
+  padding: 0.4rem 0.5rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ticket);
+}
+@media (min-width: 480px) {
+  .guest-nav #btn-open-login {
+    padding: 0.4rem 0.85rem;
+    border-color: var(--border);
+    background: var(--bg-card);
+    color: var(--ink);
+  }
 }
 @media (min-width: 560px) {
   .guest-nav .link-btn { display: inline-flex; }
-  .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.825rem; }
+  .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.875rem; }
 }
 
 .landing-hero {
@@ -1356,14 +1369,63 @@ body.is-landing main.wrap {
 }
 @media (min-width: 480px) { .nf-hero-content h1 { font-size: 2.4rem; } }
 @media (min-width: 640px) { .nf-hero-content h1 { font-size: 3.35rem; } }
+
+/* 3 étapes rassurantes (compactes sous le formulaire) */
+.nf-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  max-width: 34rem;
+  margin: 0 auto 1rem;
+}
+.nf-step-item {
+  display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+  padding: 0.5rem 0.35rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  font-size: 0.8rem; font-weight: 700; color: var(--ink);
+  line-height: 1.2;
+}
+@media (min-width: 480px) {
+  .nf-step-item {
+    flex-direction: row; justify-content: center; gap: 0.45rem;
+    padding: 0.55rem 0.75rem; font-size: 0.875rem;
+  }
+}
+.nf-step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  background: var(--accent); color: #FFFFFF;
+  font-size: 0.75rem; font-weight: 900; flex: none;
+}
+
+/* Logos officiels MTN MoMo et Orange Money */
+.nf-pay-logos {
+  display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.op-logo-box {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 7.75rem; height: 2.65rem;
+  padding: 0.25rem 0.65rem;
+  background: #FFFFFF;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.op-logo-box img {
+  display: block; max-width: 100%; width: auto; object-fit: contain;
+}
+.op-logo-momo img { height: 2.05rem; }
+.op-logo-orange img { height: 1.4rem; }
 .nf-hero-price {
   margin: 0 0 1rem; font-size: 1rem; font-weight: 800; color: var(--accent);
 }
 @media (min-width: 480px) { .nf-hero-price { font-size: 1.15rem; } }
 .nf-hero-prompt {
-  margin: 0 0 1rem; font-size: 0.875rem; color: var(--ink-secondary); font-weight: 600;
+  margin: 0 0 1rem; font-size: 1rem; color: var(--ink-secondary); font-weight: 600; line-height: 1.45;
 }
-@media (min-width: 480px) { .nf-hero-prompt { font-size: 0.975rem; } }
 
 .nf-email-bar {
   display: flex; flex-direction: column; gap: 0.625rem;
@@ -1450,7 +1512,7 @@ body.is-landing main.wrap {
   .nf-sec-header h2, .nf-sec-title-only { font-size: 1.85rem; }
 }
 .nf-sec-title-only { margin-bottom: 1.25rem; }
-.nf-sec-sub { margin: 0.3rem 0 0; color: var(--ink-secondary); font-size: 0.95rem; max-width: 40rem; }
+.nf-sec-sub { margin: 0.35rem 0 0; color: var(--ink-secondary); font-size: 1rem; line-height: 1.5; max-width: 40rem; }
 .nf-eyebrow-pill {
   display: inline-flex; align-items: center; gap: 0.4rem;
   padding: 0.3rem 0.85rem; border-radius: var(--radius-full);
@@ -1547,6 +1609,12 @@ body.is-landing main.wrap {
 .nf-trend-meta span   { font-size: 0.775rem; color: var(--muted); font-weight: 600; }
 
 .nf-filter-wrap { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+.nf-filter-question-wrap {
+  flex-direction: column; align-items: center; gap: 0.65rem;
+}
+.nf-filter-question {
+  margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--ink);
+}
 
 /* Plus de raisons de nous rejoindre (cartes blanches & accent rose) */
 .nf-reasons-grid {
@@ -1567,8 +1635,8 @@ body.is-landing main.wrap {
   .nf-reason-card { min-height: 11.5rem; padding: 1.35rem; }
 }
 .nf-reason-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-.nf-reason-card h3 { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--ink); }
-.nf-reason-card p  { margin: 0; font-size: 0.875rem; color: var(--ink-secondary); line-height: 1.45; }
+.nf-reason-card h3 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--ink); }
+.nf-reason-card p  { margin: 0; font-size: 1rem; color: var(--ink-secondary); line-height: 1.5; }
 .nf-reason-icon {
   position: absolute; right: 1.15rem; bottom: 1.15rem;
   font-size: 1.75rem; color: var(--accent); opacity: 0.9;
@@ -1595,8 +1663,70 @@ body.is-landing main.wrap {
 .nf-faq-item summary:hover { background: var(--paper); }
 .nf-faq-body {
   padding: 0 1rem 1rem;
-  color: var(--ink-secondary); font-size: 0.9rem; line-height: 1.55;
+  color: var(--ink-secondary); font-size: 1rem; line-height: 1.55;
 }
 @media (min-width: 480px) {
-  .nf-faq-body { padding: 0 1.35rem 1.25rem; font-size: 0.95rem; }
+  .nf-faq-body { padding: 0 1.35rem 1.25rem; font-size: 1rem; }
+}
+
+/* Footer légal & pages Conditions / Confidentialité */
+.nf-legal-footer {
+  max-width: 70rem;
+  margin: 2rem auto 0;
+  padding: 1.5rem var(--gutter) 4.5rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  .nf-legal-footer { padding-bottom: 1.5rem; }
+}
+.nf-legal-footer p { margin: 0 0 0.5rem; }
+.nf-legal-links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem;
+}
+.nf-legal-links a {
+  color: var(--ticket); text-decoration: underline; font-weight: 700;
+}
+.nf-legal-links a:hover { color: var(--accent); }
+
+.legal-page {
+  max-width: 48rem;
+  margin: 1.5rem auto 3rem;
+  padding: 0 var(--gutter);
+}
+.legal-card h1 { margin: 0 0 0.25rem; font-size: 1.65rem; color: var(--ticket); }
+.legal-updated { margin: 0 0 1.5rem; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+.legal-card h2 { margin: 1.35rem 0 0.45rem; font-size: 1.15rem; color: var(--ink); }
+.legal-card p { margin: 0 0 0.75rem; font-size: 1rem; color: var(--ink-secondary); line-height: 1.6; }
+
+/* Bouton flottant WhatsApp visible partout en bas à droite */
+.wa-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.1rem;
+  z-index: 350;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-full);
+  background: #25D366;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+  touch-action: manipulation;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.wa-fab i { font-size: 1.35rem; line-height: 1; }
+.wa-fab:hover { background: #1EBE5D; transform: translateY(-2px); }
+body:not(.is-landing) .wa-fab {
+  bottom: calc(4.85rem + env(safe-area-inset-bottom, 0));
+}
+@media (min-width: 640px) {
+  .wa-fab { right: 1.5rem; bottom: 1.5rem; }
+  body:not(.is-landing) .wa-fab { bottom: 1.5rem; }
 }

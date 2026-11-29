@@ -40,6 +40,10 @@ services:
         value: https://zolstrim.site/?paiement=retour
       - key: DEFAULT_FROM_EMAIL
         value: zolstrim <noreply@zolstrim.site>
+      - key: EMAIL_API_PROVIDER
+        value: resend
+      - key: EMAIL_API_KEY
+        sync: false
       - key: PAYMENT_ROUTING
         value: mtn=fapshi,orange=saspay
       - key: FAPSHI_API_USER

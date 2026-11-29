@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
   <link rel="stylesheet" href="{% static 'portal/fontawesome/css/all.min.css' %}">
-  <link rel="stylesheet" href="{% static 'portal/portal.css' %}?v=16">
+  <link rel="stylesheet" href="{% static 'portal/portal.css' %}?v=20">
 </head>
 <body>
   <header class="top">
@@ -21,7 +21,6 @@
           <img src="{% static 'portal/img/zolstrim-icon.svg' %}" alt="" class="brand-icon" width="26" height="31">
           <span class="brand-wordmark">zolstr<span class="brand-i">ı</span>m</span>
         </a>
-        <span id="live-dot" class="live-dot" title="Plateforme active" aria-hidden="true"></span>
       </div>
       <div id="guest-nav" class="guest-nav" hidden>
         <a href="#landing-offers" class="link-btn">Offres</a>
@@ -114,33 +113,70 @@
 
         <div class="nf-hero-content">
           <span class="nf-social-proof">
-            <i class="fa-solid fa-fire" aria-hidden="true"></i>
-            +2 400 abonnés actifs • Accès immédiat 24h/24
+            <i class="fa-solid fa-sparkles" aria-hidden="true"></i>
+            Rejoins nos premiers abonnés
           </span>
-          <h1 tabindex="-1">Films, séries et animés en illimité, et bien plus.</h1>
-          <p class="nf-hero-price">À partir de 900 FCFA/mois. Annulable à tout moment.</p>
-          <p class="nf-hero-prompt">Prêt à regarder ? Saisis ton adresse e-mail pour créer ton compte ou choisis ton abonnement ci-dessous.</p>
+          <h1 tabindex="-1">Films, séries et animés en illimité.</h1>
+          <p class="nf-hero-price">Dès 900 FCFA/mois · Remplacé ou remboursé sous 24h</p>
 
           <form id="hero-email-form" class="nf-email-bar" novalidate>
-            <input id="hero-email-input" type="email" autocomplete="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail">
+            <input id="hero-email-input" type="email" autocomplete="email" placeholder="Entre ton adresse e-mail" aria-label="Adresse e-mail">
             <button type="submit" class="btn-nf-cta">
               <span>Commencer</span>
               <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
           </form>
 
-          <div class="nf-hero-guarantees">
-            <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Profil &amp; PIN privés</span>
-            <span><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> MTN &amp; Orange Money</span>
-            <span><i class="fa-solid fa-bolt" aria-hidden="true"></i> Activation en 30 sec</span>
-            <span><i class="fa-solid fa-tv" aria-hidden="true"></i> TV, Mobile &amp; PC</span>
+          <div class="nf-steps-grid" aria-label="Comment ça marche en 3 étapes">
+            <div class="nf-step-item">
+              <span class="nf-step-num" aria-hidden="true">1</span>
+              <span>Choisis ton offre</span>
+            </div>
+            <div class="nf-step-item">
+              <span class="nf-step-num" aria-hidden="true">2</span>
+              <span>Paie par Mobile Money</span>
+            </div>
+            <div class="nf-step-item">
+              <span class="nf-step-num" aria-hidden="true">3</span>
+              <span>Reçois tes accès</span>
+            </div>
+          </div>
+
+          <div class="nf-pay-logos" aria-label="Moyens de paiement acceptés : MTN MoMo et Orange Money">
+            <span class="op-logo-box op-logo-momo">
+              <img src="{% static 'portal/img/momo-mtn.png' %}" alt="MoMo from MTN" width="96" height="45">
+            </span>
+            <span class="op-logo-box op-logo-orange">
+              <img src="{% static 'portal/img/orange-money.png' %}" alt="Orange Money" width="96" height="26">
+            </span>
           </div>
         </div>
       </div>
 
       <div class="nf-curve" aria-hidden="true"></div>
 
-      <!-- SECTION 1 : TENDANCES DU MOMENT (ANIMÉS & SÉRIES/FILMS) -->
+      <!-- SECTION 1 : ABONNEMENTS & OFFRES MIS EN AVANT -->
+      <div id="landing-offers" class="nf-section nf-offers-highlight">
+        <div class="nf-sec-header centered">
+          <span class="nf-eyebrow-pill"><i class="fa-solid fa-crown" aria-hidden="true"></i> Paiement MTN Money &amp; Orange Money</span>
+          <h2>Choisis ton abonnement et regarde dès maintenant</h2>
+          <p class="nf-sec-sub">Profil privé avec code PIN inclus. <strong>Remplacé ou remboursé sous 24h</strong> si ton accès ne fonctionne pas.</p>
+        </div>
+
+        <div class="nf-filter-wrap nf-filter-question-wrap">
+          <p class="nf-filter-question">Tu veux regarder quoi ?</p>
+          <div class="chips-scroll" id="landing-offer-chips">
+            <button class="chip-filter active" type="button" data-offer-type="all">Tout</button>
+            <button class="chip-filter" type="button" data-offer-type="crunchyroll">Animés</button>
+            <button class="chip-filter" type="button" data-offer-type="netflix">Films et séries</button>
+            <button class="chip-filter" type="button" data-offer-type="mixte">Les deux</button>
+          </div>
+        </div>
+
+        <div id="landing-offers-grid" class="offers-grid"></div>
+      </div>
+
+      <!-- SECTION 2 : TENDANCES DU MOMENT (ANIMÉS & SÉRIES/FILMS) -->
       <div class="nf-section">
         <div class="nf-sec-header">
           <div>
@@ -149,7 +185,7 @@
           </div>
           <div class="chips-scroll" id="nf-trending-chips">
             <button class="chip-filter active" type="button" data-trend="all">Tout</button>
-            <button class="chip-filter" type="button" data-trend="anime">Animés du moment</button>
+            <button class="chip-filter" type="button" data-trend="anime">Animés</button>
             <button class="chip-filter" type="button" data-trend="series">Films &amp; Séries</button>
           </div>
         </div>
@@ -163,26 +199,6 @@
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
           </button>
         </div>
-      </div>
-
-      <!-- SECTION 2 : ABONNEMENTS & OFFRES MIS EN AVANT -->
-      <div id="landing-offers" class="nf-section nf-offers-highlight">
-        <div class="nf-sec-header centered">
-          <span class="nf-eyebrow-pill"><i class="fa-solid fa-crown" aria-hidden="true"></i> Paiement MTN Money &amp; Orange Money</span>
-          <h2>Choisis ton abonnement et regarde dès maintenant</h2>
-          <p class="nf-sec-sub">Profil privé avec code PIN inclus. Règle facilement par <strong>MTN Money</strong> ou <strong>Orange Money</strong> et profite des packs mixtes Crunchyroll + Netflix.</p>
-        </div>
-
-        <div class="nf-filter-wrap">
-          <div class="chips-scroll" id="landing-offer-chips">
-            <button class="chip-filter active" type="button" data-offer-type="all">Toutes les offres</button>
-            <button class="chip-filter" type="button" data-offer-type="crunchyroll">Crunchyroll</button>
-            <button class="chip-filter" type="button" data-offer-type="netflix">Netflix</button>
-            <button class="chip-filter" type="button" data-offer-type="mixte">Offres mixtes (-14%)</button>
-          </div>
-        </div>
-
-        <div id="landing-offers-grid" class="offers-grid"></div>
       </div>
 
       <!-- SECTION 3 : PLUS DE RAISONS DE NOUS REJOINDRE -->
@@ -205,28 +221,28 @@
             <i class="fa-solid fa-bolt nf-reason-icon" aria-hidden="true"></i>
           </div>
           <div class="nf-reason-card">
-            <h3>Zéro engagement</h3>
-            <p>Renouvelle quand tu veux pour 1, 3 ou 6 mois avec jusqu'à -10% de remise automatique.</p>
+            <h3>Garantie 24h</h3>
+            <p>Si ton accès ne fonctionne pas dans les 24h, on le remplace immédiatement ou on te rembourse.</p>
             <i class="fa-solid fa-circle-check nf-reason-icon" aria-hidden="true"></i>
           </div>
         </div>
       </div>
 
-      <!-- SECTION 4 : FAQ STYLE NETFLIX -->
+      <!-- SECTION 4 : FAQ -->
       <div class="nf-section nf-faq-section">
         <h2 class="nf-sec-title-only">Questions fréquentes</h2>
         <div class="nf-faq-list">
           <details class="nf-faq-item">
             <summary>Qu'est-ce que zolstrim ?</summary>
-            <div class="nf-faq-body">zolstrim te donne accès aux meilleures plateformes (Crunchyroll, Netflix et packs mixtes) à prix réduit, avec un profil privé, un code PIN personnel et un tableau de bord complet pour gérer tes appareils.</div>
+            <div class="nf-faq-body">zolstrim te donne accès aux meilleures plateformes (animés, films et séries) à prix réduit, avec un profil privé, un code PIN personnel et un tableau de bord complet pour gérer tes appareils.</div>
           </details>
-          <details class="nf-faq-item">
+          <details class="nf-faq-item" open>
             <summary>Combien de temps faut-il pour recevoir mes identifiants ?</summary>
             <div class="nf-faq-body">Moins d'une minute ! Tu choisis ton offre, tu crées ton compte avec ton nom, prénom, téléphone et e-mail, tu valides le paiement et tes identifiants + code PIN apparaissent aussitôt à l'écran.</div>
           </details>
           <details class="nf-faq-item">
             <summary>Quels animés et séries sont disponibles ?</summary>
-            <div class="nf-faq-body">Tu accèdes à l'intégralité des catalogues : Black Clover, Dragon Ball, Solo Leveling, Demon Slayer, One Piece sur Crunchyroll, ainsi que Squid Game, Stranger Things, Mercredi et tous les films et séries Netflix.</div>
+            <div class="nf-faq-body">Tu accèdes à l'intégralité des catalogues : Black Clover, Dragon Ball, Solo Leveling, Demon Slayer, One Piece, ainsi que Squid Game, Stranger Things, Mercredi et tous les films et séries.</div>
           </details>
           <details class="nf-faq-item">
             <summary>Puis-je changer d'appareil à tout moment ?</summary>
@@ -234,6 +250,16 @@
           </details>
         </div>
       </div>
+
+      <!-- FOOTER LÉGAL -->
+      <footer class="nf-legal-footer">
+        <p>© 2026 zolstrim • Paiement sécurisé MTN &amp; Orange Money</p>
+        <div class="nf-legal-links">
+          <a href="/conditions/">Conditions d'utilisation</a>
+          <span aria-hidden="true">•</span>
+          <a href="/confidentialite/">Confidentialité</a>
+        </div>
+      </footer>
     </section>
 
     <!-- Vue principale connectée -->
@@ -1184,9 +1210,15 @@
     </button>
   </nav>
 
+  <!-- BOUTON WHATSAPP FLOTTANT -->
+  <a id="wa-fab" class="wa-fab" href="https://wa.me/237692214183" target="_blank" rel="noopener" aria-label="Besoin d'aide ? Discuter sur WhatsApp">
+    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+    <span>Aide WhatsApp</span>
+  </a>
+
   <!-- CONTENEUR DE TOASTS FLOTTANTS -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="{% static 'portal/portal.js' %}?v=13" defer></script>
+  <script src="{% static 'portal/portal.js' %}?v=15" defer></script>
 </body>
 </html>
