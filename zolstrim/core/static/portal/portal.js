@@ -1445,7 +1445,8 @@
         id: paying.id, due: paying.next_due_date, paymentId: result.payment_id,
       }));
       if (result.mode === "redirect" && result.url) {
-        window.open(result.url, "_blank", "noopener");
+        showPayForm("Ce mode de paiement nécessite une confirmation directe sur ton téléphone. Réessaie ou change d'opérateur.");
+        return;
       }
       await waitForPush(result);
     } catch (err) {
@@ -1797,16 +1798,10 @@
 
     async function pollOfferPayment(res) {
       showOfferStep("wait");
-      const isRedirect = res.mode === "redirect" && res.url;
-      if (isRedirect) {
-        window.open(res.url, "_blank", "noopener");
-      }
       renderWaitLoader("offer", "pending", {
-        title: isRedirect ? "Paiement en cours…" : "Validation du paiement en cours…",
-        text: isRedirect
-          ? "Finalise le paiement dans l'onglet sécurisé qui vient de s'ouvrir. Cette fenêtre se mettra à jour automatiquement."
-          : (res.instructions || "Valide la demande de paiement sur ton téléphone."),
-        actions: isRedirect ? [{ label: "Ouvrir la page de paiement", href: res.url, kind: "secondary" }] : [],
+        title: "Validation du paiement en cours…",
+        text: res.instructions || "Valide la demande de paiement sur ton téléphone.",
+        actions: [],
       });
 
       const token = ++offerWaitToken;

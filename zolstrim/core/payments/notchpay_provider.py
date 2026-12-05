@@ -44,7 +44,7 @@ class NotchPay(Provider):
             raise ProviderError("Le paiement n'a pas pu demarrer. Reessaie dans un instant.")
 
         channel = "cm.mtn" if operator == "mtn" else "cm.orange"
-        charge_status, _ = call(
+        charge_status, charge_body = call(
             "PUT",
             f"{API_URL}/{prov_ref}",
             headers=self._headers(),
@@ -57,10 +57,8 @@ class NotchPay(Provider):
                 charged=amount_charge,
                 instructions="Valide la demande de paiement sur ton telephone (code secret).",
             )
-        if auth_url:
-            return Initiated(str(prov_ref), "redirect", url=auth_url, charged=amount_charge)
-        logger.warning("NotchPay : charge directe refusee (HTTP %s)", charge_status)
-        raise ProviderError("Le paiement n'a pas pu demarrer. Reessaie dans un instant.")
+        logger.warning("NotchPay : charge directe refusee (HTTP %s, %s)", charge_status, charge_body)
+        raise ProviderError("Le paiement direct n'a pas pu demarrer. Verifie ton numero et reessaie.")
 
     def fetch_status(self, provider_reference: str) -> Status:
         if not settings.NOTCHPAY_PUBLIC_KEY:

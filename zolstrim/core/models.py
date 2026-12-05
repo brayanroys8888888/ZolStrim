@@ -301,7 +301,10 @@ class Payment(models.Model):
         MTN = "mtn", "MTN MoMo"
         ORANGE = "orange", "Orange Money"
 
-    subscription = models.ForeignKey(Subscription, on_delete=models.PROTECT, related_name="payments")
+    client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="payments", null=True, blank=True)
+    subscription = models.ForeignKey(
+        Subscription, on_delete=models.PROTECT, related_name="payments", null=True, blank=True
+    )
     amount_net_fcfa = models.PositiveIntegerField()
     provider_fee_fcfa = models.PositiveIntegerField(default=0)
     total_paid_fcfa = models.PositiveIntegerField()

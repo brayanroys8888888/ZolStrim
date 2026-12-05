@@ -121,8 +121,8 @@ class StatsView(AdminAPIView):
 
         # Paiements récents (10)
         recent_payments = []
-        for p in m.Payment.objects.select_related("subscription__client").order_by("-created_at")[:10]:
-            client = p.subscription.client if p.subscription_id else None
+        for p in m.Payment.objects.select_related("subscription__client", "client").order_by("-created_at")[:10]:
+            client = p.subscription.client if p.subscription_id else p.client
             recent_payments.append({
                 "id": p.pk,
                 "client": client.full_name if client else "—",
@@ -258,7 +258,7 @@ class PaymentListView(AdminAPIView):
         page = max(int(request.GET.get("page", 1)), 1)
         per_page = 25
 
-        qs = m.Payment.objects.select_related("subscription__client").order_by("-created_at")
+        qs = m.Payment.objects.select_related("subscription__client", "client").order_by("-created_at")
         if status:
             qs = qs.filter(status=status)
         if provider:
@@ -273,8 +273,8 @@ class PaymentListView(AdminAPIView):
             "per_page": per_page,
             "results": [{
                 "id": p.pk,
-                "client": p.subscription.client.full_name if p.subscription_id else "—",
-                "client_id": p.subscription.client_id if p.subscription_id else None,
+                "client": (p.subscription.client.full_name if p.subscription_id else (p.client.full_name if p.client_id else "—")),
+                "client_id": p.subscription.client_id if p.subscription_id else p.client_id,
                 "amount_fcfa": p.amount_net_fcfa,
                 "status": p.status,
                 "provider": p.provider,

@@ -375,6 +375,33 @@ def build_offers(active_service_names: set[str]) -> list[dict]:
     return result
 
 
+def _serialize_payment(p):
+    meta = p.raw_payload if isinstance(p.raw_payload, dict) else {}
+    if p.subscription_id and p.subscription:
+        srv_name = p.subscription.profile.account.service.name
+        prof_name = p.subscription.profile.name
+    else:
+        srv_name = meta.get("offer_title") or "Nouvel abonnement"
+        prof_name = "En attente de validation" if p.status == m.Payment.Status.PENDING else "Non activé"
+    return {
+        "id": p.id,
+        "subscription_id": p.subscription_id,
+        "service": srv_name,
+        "profile": prof_name,
+        "amount_net_fcfa": p.amount_net_fcfa,
+        "provider_fee_fcfa": p.provider_fee_fcfa,
+        "total_paid_fcfa": p.total_paid_fcfa,
+        "operator": p.operator,
+        "operator_label": OPERATORS.get(p.operator, p.operator.upper()) if p.operator else "",
+        "provider_reference": p.provider_reference,
+        "status": p.status,
+        "status_label": dict(m.Payment.Status.choices).get(p.status, p.status),
+        "paid_at": p.paid_at.isoformat() if p.paid_at else None,
+        "created_at": p.created_at.isoformat() if p.created_at else None,
+        "note": p.note,
+    }
+
+
 class MeView(APIView):
     permission_classes = [IsActiveClient]
 
@@ -384,7 +411,7 @@ class MeView(APIView):
                 .select_related("profile__account__service", "profile__account__plan")
                 .order_by("-started_at"))
 
-        payments = (m.Payment.objects.filter(subscription__client=client)
+        payments = (m.Payment.objects.filter(Q(subscription__client=client) | Q(client=client))
                     .select_related("subscription__profile__account__service")
                     .order_by("-created_at")[:50])
 
@@ -398,7 +425,7 @@ class MeView(APIView):
                          .order_by("-accessed_at")[:10])
 
         total_spent = (m.Payment.objects.filter(
-            subscription__client=client, status=m.Payment.Status.SUCCESS
+            Q(subscription__client=client) | Q(client=client), status=m.Payment.Status.SUCCESS
         ).aggregate(total=Sum("total_paid_fcfa"))["total"] or 0)
 
         categories = sorted(list(set(service_category(s.profile.account.service.name) for s in subs)))
@@ -466,23 +493,7 @@ class MeView(APIView):
                 "grace_period_until": s.grace_period_until.isoformat() if s.grace_period_until else None,
                 "terminated_reason": s.terminated_reason,
             } for s in subs],
-            "payments": [{
-                "id": p.id,
-                "subscription_id": p.subscription_id,
-                "service": p.subscription.profile.account.service.name,
-                "profile": p.subscription.profile.name,
-                "amount_net_fcfa": p.amount_net_fcfa,
-                "provider_fee_fcfa": p.provider_fee_fcfa,
-                "total_paid_fcfa": p.total_paid_fcfa,
-                "operator": p.operator,
-                "operator_label": OPERATORS.get(p.operator, p.operator.upper()) if p.operator else "",
-                "provider_reference": p.provider_reference,
-                "status": p.status,
-                "status_label": dict(m.Payment.Status.choices).get(p.status, p.status),
-                "paid_at": p.paid_at.isoformat() if p.paid_at else None,
-                "created_at": p.created_at.isoformat() if p.created_at else None,
-                "note": p.note,
-            } for p in payments],
+            "payments": [_serialize_payment(p) for p in payments],
             "devices": [serialize_device(d) for d in devices],
             "security_logs": [{
                 "id": l.id,
@@ -553,14 +564,21 @@ class PaymentStatusView(APIView):
     throttle_scope = "payment_status"
 
     def get(self, request, pk):
-        payment = get_object_or_404(m.Payment.objects.select_related("subscription"),
-                                    pk=pk, subscription__client=request.user.client)
+        payment = get_object_or_404(
+            m.Payment.objects.select_related("subscription"),
+            Q(subscription__client=request.user.client) | Q(client=request.user.client),
+            pk=pk,
+        )
         payment = flow.refresh_payment(payment)
-        sub = m.Subscription.objects.get(pk=payment.subscription_id)
-        payload = {"status": payment.status, "next_due_date": sub.next_due_date}
+        next_due = None
+        if payment.subscription_id:
+            sub = m.Subscription.objects.filter(pk=payment.subscription_id).first()
+            if sub:
+                next_due = sub.next_due_date
+        payload = {"status": payment.status, "next_due_date": next_due}
         meta = payment.raw_payload if isinstance(payment.raw_payload, dict) else {}
         if payment.status == m.Payment.Status.SUCCESS and meta.get("purchase"):
-            sub_ids = meta.get("subscription_ids") or [payment.subscription_id]
+            sub_ids = meta.get("subscription_ids") or ([payment.subscription_id] if payment.subscription_id else [])
             creds_list = []
             for sid in sub_ids:
                 s = (m.Subscription.objects.select_related("profile__account__service")
@@ -594,26 +612,10 @@ class MyPaymentsView(APIView):
 
     def get(self, request):
         client = request.user.client
-        payments = (m.Payment.objects.filter(subscription__client=client)
+        payments = (m.Payment.objects.filter(Q(subscription__client=client) | Q(client=client))
                     .select_related("subscription__profile__account__service")
                     .order_by("-created_at")[:100])
-        return Response([{
-            "id": p.id,
-            "subscription_id": p.subscription_id,
-            "service": p.subscription.profile.account.service.name,
-            "profile": p.subscription.profile.name,
-            "amount_net_fcfa": p.amount_net_fcfa,
-            "provider_fee_fcfa": p.provider_fee_fcfa,
-            "total_paid_fcfa": p.total_paid_fcfa,
-            "operator": p.operator,
-            "operator_label": OPERATORS.get(p.operator, p.operator.upper()) if p.operator else "",
-            "provider_reference": p.provider_reference,
-            "status": p.status,
-            "status_label": dict(m.Payment.Status.choices).get(p.status, p.status),
-            "paid_at": p.paid_at.isoformat() if p.paid_at else None,
-            "created_at": p.created_at.isoformat() if p.created_at else None,
-            "note": p.note,
-        } for p in payments])
+        return Response([_serialize_payment(p) for p in payments])
 
 
 class ClientDeviceCreateSerializer(serializers.Serializer):
@@ -770,12 +772,10 @@ class OfferCheckoutView(APIView):
                         status=m.ClientDevice.Status.ACTIVE,
                     )
 
-                created_subs = []
                 per_service_price = max(1, round(offer_obj.price_fcfa / len(service_names)))
                 for srv_name in service_names:
                     candidates = (
-                        m.Profile.objects.select_for_update()
-                        .select_related("account__plan", "account__service")
+                        m.Profile.objects.select_related("account__plan", "account__service")
                         .filter(
                             account__service__name__iexact=srv_name,
                             account__status=m.Account.Status.ACTIVE,
@@ -783,43 +783,34 @@ class OfferCheckoutView(APIView):
                         )
                         .order_by("id")
                     )
-                    free_profile = None
+                    has_free = False
                     for cand in candidates:
                         live_count = m.Subscription.objects.filter(
                             profile__account=cand.account,
                             status__in=LIVE,
                         ).count()
                         if live_count < cand.account.plan.max_streams:
-                            free_profile = cand
+                            has_free = True
                             break
-                    if not free_profile:
+                    if not has_free:
                         raise services.ServiceError(
                             f"Aucun profil libre disponible pour {srv_name} pour le moment."
                         )
-                    sub = m.Subscription.objects.create(
-                        client=client,
-                        profile=free_profile,
-                        monthly_price_fcfa=per_service_price,
-                        started_at=today,
-                        next_due_date=today,
-                        status=m.Subscription.Status.SUSPENDED,
-                    )
-                    free_profile.status = m.Profile.Status.OCCUPIED
-                    free_profile.device = device
-                    free_profile.save(update_fields=["status", "device"])
-                    created_subs.append(sub)
 
                 payment, initiated = flow.start_payment(
                     client,
-                    created_subs[0],
+                    None,
                     data["operator"],
                     data["phone"],
                     amount_net_fcfa=total_net,
                     metadata={
                         "purchase": True,
                         "offer_id": offer_obj.slug,
+                        "offer_title": offer_obj.title,
                         "months": months,
-                        "subscription_ids": [s.id for s in created_subs],
+                        "device_id": device.id,
+                        "service_names": service_names,
+                        "per_service_price": per_service_price,
                     },
                 )
         except services.ServiceError as exc:
