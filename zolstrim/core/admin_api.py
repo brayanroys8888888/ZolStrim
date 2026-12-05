@@ -90,6 +90,13 @@ class StatsView(AdminAPIView):
         total_clients = m.Client.objects.count()
         new_clients_month = m.Client.objects.filter(user__date_joined__gte=month_start).count()
         pending_payments = m.Payment.objects.filter(status=m.Payment.Status.PENDING).count()
+        profiles_free = m.Profile.objects.filter(
+            account__status=m.Account.Status.ACTIVE, status=m.Profile.Status.FREE
+        ).count()
+        profiles_occupied = m.Profile.objects.filter(
+            account__status=m.Account.Status.ACTIVE, status=m.Profile.Status.OCCUPIED
+        ).count()
+        profiles_total = m.Profile.objects.filter(account__status=m.Account.Status.ACTIVE).count()
 
         # Revenus vs Dépenses 6 derniers mois (mensuel)
         monthly_trend = []
@@ -157,6 +164,9 @@ class StatsView(AdminAPIView):
                 "total_clients": total_clients,
                 "new_clients_month": new_clients_month,
                 "pending_payments": pending_payments,
+                "profiles_free": profiles_free,
+                "profiles_occupied": profiles_occupied,
+                "profiles_total": profiles_total,
             },
             "monthly_trend": monthly_trend,
             "provider_breakdown": provider_breakdown,

@@ -175,6 +175,8 @@
 
     <!-- ============================================= ACCOUNTS -->
     <section class="db-section" id="section-accounts">
+      <div class="kpi-grid" id="accounts-kpi-grid" style="margin-bottom:20px"></div>
+
       <div class="db-filter-bar">
         <div class="db-search">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -582,6 +584,14 @@ async function loadDash() {
         </div>
       </div>
       <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fa-solid fa-user-check"></i></div>
+        <div>
+          <div class="kpi-label">Profils restants</div>
+          <div class="kpi-value">${kpis.profiles_free ?? 0}</div>
+          <div class="kpi-sub">${kpis.profiles_occupied ?? 0} occupés / ${kpis.profiles_total ?? 0} total</div>
+        </div>
+      </div>
+      <div class="kpi-card">
         <div class="kpi-icon purple"><i class="fa-solid fa-users"></i></div>
         <div>
           <div class="kpi-label">Clients total</div>
@@ -877,8 +887,38 @@ let _accountPage = { data: [] };
 
 async function loadAccounts(filterSvc = '') {
   try {
-    const all = await api('/accounts/');
+    const [all, stats] = await Promise.all([api('/accounts/'), api('/stats/')]);
     _accountPage.data = all;
+    const kpis = stats.kpis || {};
+    const accGrid = document.getElementById('accounts-kpi-grid');
+    if (accGrid) {
+      accGrid.innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fa-solid fa-user-check"></i></div>
+          <div>
+            <div class="kpi-label">Profils restants</div>
+            <div class="kpi-value">${kpis.profiles_free ?? 0}</div>
+            <div class="kpi-sub">Disponibles immédiatement</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon orange"><i class="fa-solid fa-user-lock"></i></div>
+          <div>
+            <div class="kpi-label">Profils occupés</div>
+            <div class="kpi-value">${kpis.profiles_occupied ?? 0}</div>
+            <div class="kpi-sub">Déjà attribués</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><i class="fa-solid fa-layer-group"></i></div>
+          <div>
+            <div class="kpi-label">Total des profils</div>
+            <div class="kpi-value">${kpis.profiles_total ?? 0}</div>
+            <div class="kpi-sub">Sur les comptes actifs</div>
+          </div>
+        </div>
+      `;
+    }
     renderAccounts(filterSvc);
   } catch (e) { toast(e.message, 'error'); }
 }

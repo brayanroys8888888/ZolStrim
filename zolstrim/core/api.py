@@ -312,6 +312,94 @@ class PublicOffersView(APIView):
         return Response(build_offers(set()))
 
 
+STATIC_TRENDING = [
+    {
+        "id": 1,
+        "rank": 1,
+        "title": "Black Clover (Saison 2)",
+        "category": "anime",
+        "platform": "Crunchyroll",
+        "subtitle": "Le grand retour d'Asta et Yuno",
+        "badge": "Top 1",
+        "badge_hot": True,
+        "offer_target": "crunchyroll",
+        "poster_url": "/static/portal/img/posters/black-clover.jpg",
+    },
+    {
+        "id": 2,
+        "rank": 2,
+        "title": "Les Carnets de l'apothicaire (Saison 3)",
+        "category": "anime",
+        "platform": "Crunchyroll",
+        "subtitle": "Nouvelles intrigues au palais impérial",
+        "badge": "Nouveau",
+        "badge_hot": True,
+        "offer_target": "crunchyroll",
+        "poster_url": "/static/portal/img/posters/demon-slayer.jpg",
+    },
+    {
+        "id": 3,
+        "rank": 3,
+        "title": "Overgeared",
+        "category": "anime",
+        "platform": "Crunchyroll",
+        "subtitle": "L'adaptation du webtoon culte",
+        "badge": "En cours",
+        "badge_hot": False,
+        "offer_target": "crunchyroll",
+        "poster_url": "/static/portal/img/posters/solo-leveling.jpg",
+    },
+    {
+        "id": 4,
+        "rank": 4,
+        "title": "Firefly Wedding",
+        "category": "anime",
+        "platform": "Crunchyroll",
+        "subtitle": "Les Noces des lucioles · Romance sombre",
+        "badge": "Populaire",
+        "badge_hot": False,
+        "offer_target": "crunchyroll",
+        "poster_url": "/static/portal/img/posters/firefly-wedding.jpg",
+    },
+    {
+        "id": 5,
+        "rank": 5,
+        "title": "Les Nouvelles Mésaventures de Cliff Booth",
+        "category": "series",
+        "platform": "Netflix",
+        "subtitle": "23 décembre · Avec Brad Pitt",
+        "badge": "Événement",
+        "badge_hot": True,
+        "offer_target": "netflix",
+        "poster_url": "/static/portal/img/posters/stranger-things.jpg",
+    },
+    {
+        "id": 6,
+        "rank": 6,
+        "title": "Ray Gunn",
+        "category": "series",
+        "platform": "Netflix",
+        "subtitle": "18 décembre · Film d'animation de Brad Bird",
+        "badge": "Bientôt",
+        "badge_hot": False,
+        "offer_target": "netflix",
+        "poster_url": "/static/portal/img/posters/squid-game.jpg",
+    },
+    {
+        "id": 7,
+        "rank": 7,
+        "title": "Bad Day",
+        "category": "series",
+        "platform": "Netflix",
+        "subtitle": "11 décembre · Comédie d'action avec Cameron Diaz",
+        "badge": "Bientôt",
+        "badge_hot": False,
+        "offer_target": "netflix",
+        "poster_url": "/static/portal/img/posters/wednesday.jpg",
+    },
+]
+
+
 class PublicTrendingView(APIView):
     """Liste modulaire des tendances du moment pour la landing page."""
     authentication_classes = []
@@ -319,18 +407,20 @@ class PublicTrendingView(APIView):
 
     def get(self, request):
         items = m.TrendingItem.objects.filter(is_active=True).order_by("rank", "id")
-        return Response([{
-            "id": t.id,
-            "rank": t.rank,
-            "title": t.title,
-            "category": t.category,
-            "platform": t.platform,
-            "subtitle": t.subtitle,
-            "badge": t.badge,
-            "badge_hot": t.badge_hot,
-            "offer_target": t.offer_target,
-            "poster_url": t.get_poster_url(),
-        } for t in items])
+        if items.exists():
+            return Response([{
+                "id": t.id,
+                "rank": t.rank,
+                "title": t.title,
+                "category": t.category,
+                "platform": t.platform,
+                "subtitle": t.subtitle,
+                "badge": t.badge,
+                "badge_hot": t.badge_hot,
+                "offer_target": t.offer_target,
+                "poster_url": t.get_poster_url(),
+            } for t in items])
+        return Response(STATIC_TRENDING)
 
 
 # ------------------------------------------------------------------ Portail client
