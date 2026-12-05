@@ -35,8 +35,9 @@ class Fapshi(Provider):
             payload["email"] = client.email
         status, body = call("POST", f"{settings.FAPSHI_BASE_URL}/direct-pay", headers=self._headers(), json=payload)
         if status not in (200, 201) or not body.get("transId"):
-            logger.warning("Fapshi : initiation refusee (HTTP %s)", status)
-            raise ProviderError("Le paiement n'a pas pu demarrer. Reessaie dans un instant.")
+            logger.warning("Fapshi : initiation refusee (HTTP %s, %s)", status, body)
+            err_msg = str(body.get("message") or "").strip() if isinstance(body, dict) else ""
+            raise ProviderError(err_msg or "Le paiement n'a pas pu demarrer. Reessaie dans un instant.")
         return Initiated(str(body["transId"]), "push", charged=amount_charge,
                          instructions="Valide la demande de paiement sur ton telephone (code secret).")
 

@@ -142,7 +142,7 @@
     if (!res.ok) {
       let message = (data && data.detail) || "Une erreur est survenue.";
       if (res.status === 429) message = "Trop de tentatives. Réessaie dans une minute.";
-      else if (res.status >= 500) message = "Service momentanément indisponible.";
+      else if (res.status >= 500 && !(data && data.detail)) message = "Service momentanément indisponible.";
       throw new ApiError(res.status, message);
     }
     return data;

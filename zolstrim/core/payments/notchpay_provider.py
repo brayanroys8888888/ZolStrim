@@ -58,7 +58,12 @@ class NotchPay(Provider):
                 instructions="Valide la demande de paiement sur ton telephone (code secret).",
             )
         logger.warning("NotchPay : charge directe refusee (HTTP %s, %s)", charge_status, charge_body)
-        raise ProviderError("Le paiement direct n'a pas pu demarrer. Verifie ton numero et reessaie.")
+        err_msg = ""
+        if isinstance(charge_body, dict):
+            err_msg = str(charge_body.get("message") or "").strip()
+        raise ProviderError(
+            err_msg or "Le paiement direct n'a pas pu demarrer. Verifie ton numero et reessaie."
+        )
 
     def fetch_status(self, provider_reference: str) -> Status:
         if not settings.NOTCHPAY_PUBLIC_KEY:
