@@ -1598,13 +1598,13 @@ body.is-landing main.wrap {
 .nf-trending-row::-webkit-scrollbar { display: none; }
 
 .nf-trend-card {
-  flex: 0 0 9rem; scroll-snap-align: start;
+  flex: 0 0 9rem; width: 9rem; scroll-snap-align: start;
   position: relative; cursor: pointer;
   padding-left: 1rem;
   transition: transform 0.2s ease;
 }
-@media (min-width: 480px) { .nf-trend-card { flex: 0 0 10.5rem; padding-left: 1.25rem; } }
-@media (min-width: 640px) { .nf-trend-card { flex: 0 0 12.25rem; padding-left: 1.5rem; } }
+@media (min-width: 480px) { .nf-trend-card { flex: 0 0 10.5rem; width: 10.5rem; padding-left: 1.25rem; } }
+@media (min-width: 640px) { .nf-trend-card { flex: 0 0 12.25rem; width: 12.25rem; padding-left: 1.5rem; } }
 .nf-trend-card:hover { transform: scale(1.04); }
 
 .nf-rank {
@@ -1619,7 +1619,7 @@ body.is-landing main.wrap {
   .nf-rank { font-size: 4.25rem; -webkit-text-stroke: 2.5px var(--accent); }
 }
 .nf-poster-box {
-  position: relative; border-radius: 0.75rem; overflow: hidden;
+  position: relative; width: 100%; border-radius: 0.75rem; overflow: hidden;
   aspect-ratio: 2 / 3; background: var(--bg-card);
   border: 2px solid #FFFFFF;
   box-shadow: var(--shadow-lg);
