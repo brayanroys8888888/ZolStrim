@@ -39,10 +39,28 @@ class NotchPay(Provider):
         tx = body.get("transaction") if isinstance(body.get("transaction"), dict) else body
         auth_url = body.get("authorization_url") or tx.get("authorization_url") or ""
         prov_ref = tx.get("reference") or ref
-        if status not in (200, 201) or not auth_url:
+        if status not in (200, 201) or not prov_ref:
             logger.warning("NotchPay : initiation refusee (HTTP %s)", status)
             raise ProviderError("Le paiement n'a pas pu demarrer. Reessaie dans un instant.")
-        return Initiated(str(prov_ref), "redirect", url=auth_url, charged=amount_charge)
+
+        channel = "cm.mtn" if operator == "mtn" else "cm.orange"
+        charge_status, _ = call(
+            "PUT",
+            f"{API_URL}/{prov_ref}",
+            headers=self._headers(),
+            json={"channel": channel, "data": {"phone": f"+237{phone}"}},
+        )
+        if charge_status in (200, 201, 202):
+            return Initiated(
+                str(prov_ref),
+                "push",
+                charged=amount_charge,
+                instructions="Valide la demande de paiement sur ton telephone (code secret).",
+            )
+        if auth_url:
+            return Initiated(str(prov_ref), "redirect", url=auth_url, charged=amount_charge)
+        logger.warning("NotchPay : charge directe refusee (HTTP %s)", charge_status)
+        raise ProviderError("Le paiement n'a pas pu demarrer. Reessaie dans un instant.")
 
     def fetch_status(self, provider_reference: str) -> Status:
         if not settings.NOTCHPAY_PUBLIC_KEY:

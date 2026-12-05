@@ -1371,6 +1371,60 @@
   payDialog.addEventListener("click", (event) => { if (event.target === payDialog) payDialog.close(); });
   $("#pay-close").addEventListener("click", () => payDialog.close());
 
+  function renderWaitLoader(prefix, state, { title, text, timer = "", actions = [] } = {}) {
+    const box = $(`#${prefix}-wait`);
+    const iconWrap = $(`#${prefix}-wait-icon`);
+    const titleEl = $(`#${prefix}-wait-title`);
+    const textEl = $(`#${prefix}-wait-text`);
+    const timerEl = $(`#${prefix}-wait-timer`);
+    const actionsEl = $(`#${prefix}-wait-actions`);
+
+    box.dataset.state = state;
+    iconWrap.replaceChildren();
+    if (state === "pending") {
+      const sp = document.createElement("div");
+      sp.className = "wait-spinner";
+      iconWrap.append(sp);
+    } else {
+      const icoWrap = document.createElement("span");
+      icoWrap.className = `wait-state-icon ${state === "success" ? "ok" : state}`;
+      const ico = document.createElement("i");
+      ico.className = state === "success"
+        ? "fa-solid fa-check"
+        : state === "failed"
+          ? "fa-solid fa-xmark"
+          : "fa-solid fa-clock";
+      icoWrap.append(ico);
+      iconWrap.append(icoWrap);
+    }
+
+    titleEl.textContent = title || "";
+    textEl.textContent = text || "";
+    timerEl.textContent = timer || "";
+    timerEl.hidden = !timer;
+
+    actionsEl.replaceChildren();
+    if (actions.length) {
+      for (const act of actions) {
+        const btn = document.createElement(act.href ? "a" : "button");
+        btn.className = `btn ${act.kind || "secondary"}`;
+        if (act.href) {
+          btn.href = act.href;
+          btn.target = "_blank";
+          btn.rel = "noopener";
+        } else {
+          btn.type = "button";
+          btn.addEventListener("click", act.onClick);
+        }
+        btn.textContent = act.label;
+        actionsEl.append(btn);
+      }
+      actionsEl.hidden = false;
+    } else {
+      actionsEl.hidden = true;
+    }
+  }
+
   $("#pay-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const chosen = $('#pay-operators input[name="operator"]:checked');
@@ -1391,10 +1445,9 @@
         id: paying.id, due: paying.next_due_date, paymentId: result.payment_id,
       }));
       if (result.mode === "redirect" && result.url) {
-        navigate(result.url);
-      } else {
-        await waitForPush(result);
+        window.open(result.url, "_blank", "noopener");
       }
+      await waitForPush(result);
     } catch (err) {
       if (err.status === 401) { payDialog.close(); return; }
       showPayForm(err.message);
@@ -1406,11 +1459,23 @@
     $("#pay-form").hidden = true;
     $("#pay-wait").hidden = false;
     const amount = result.amount_fcfa ? ` de ${money(result.amount_fcfa)}` : "";
-    $("#pay-wait-title").textContent = "Validation requise sur ton téléphone";
-    $("#pay-wait-text").textContent = `Demande${amount} envoyée. ${result.instructions}`;
+    const isRedirect = result.mode === "redirect" && result.url;
+    const baseText = isRedirect
+      ? "Finalise le paiement dans l'onglet sécurisé qui vient de s'ouvrir. Cette fenêtre se mettra à jour automatiquement."
+      : `Demande${amount} envoyée. ${result.instructions || "Valide la demande de paiement sur ton téléphone (code secret)."}`;
+
+    const pendingActions = isRedirect
+      ? [{ label: "Ouvrir la page de paiement", href: result.url, kind: "secondary" }]
+      : [];
+
+    renderWaitLoader("pay", "pending", {
+      title: isRedirect ? "Paiement en cours…" : "Validation requise sur ton téléphone",
+      text: baseText,
+      actions: pendingActions,
+    });
 
     for (let i = 0; i < CONFIG.pushPollMax; i++) {
-      $("#pay-wait-timer").textContent = `En attente de ta confirmation PIN (tentative ${i + 1}/${CONFIG.pushPollMax})…`;
+      $("#pay-wait-timer").textContent = `Vérification automatique en cours… (${i + 1}/${CONFIG.pushPollMax})`;
       await sleep(CONFIG.pollMs);
       if (token !== waitToken) return;
       let state;
@@ -1426,20 +1491,38 @@
       }
       if (state.status === "failed") {
         sessionStorage.removeItem(PENDING_KEY);
-        showPayForm("Le paiement n'a pas abouti (refusé, expiré ou solde insuffisant). Tu peux réessayer.");
+        renderWaitLoader("pay", "failed", {
+          title: "Paiement annulé ou refusé",
+          text: "La transaction a été annulée, expirée ou refusée (solde insuffisant ou code annulé).",
+          actions: [
+            { label: "Réessayer", kind: "primary", onClick: () => showPayForm() },
+            { label: "Fermer", kind: "secondary", onClick: () => payDialog.close() },
+          ],
+        });
         return;
       }
     }
-    $("#pay-wait-title").textContent = "Délai d'attente dépassé";
-    $("#pay-wait-text").textContent = `Si tu as validé sur ton téléphone, ton abonnement sera mis à jour d'ici 2 minutes. Réf: #${result.payment_id}.`;
-    $("#pay-wait-timer").textContent = "";
+    renderWaitLoader("pay", "timeout", {
+      title: "Confirmation en attente",
+      text: `Si tu as validé le paiement, ton abonnement sera activé automatiquement d'ici 1 à 2 minutes (Réf: #${result.payment_id}).`,
+      actions: [
+        { label: "Vérifier à nouveau", kind: "primary", onClick: () => waitForPush(result) },
+        { label: "Fermer", kind: "secondary", onClick: () => payDialog.close() },
+      ],
+    });
   }
 
   async function confirmPayment(state) {
     sessionStorage.removeItem(PENDING_KEY);
-    if (payDialog.open) payDialog.close();
     await refreshData();
     showToast("🎉 Paiement confirmé avec succès !", "ok");
+    renderWaitLoader("pay", "success", {
+      title: "Paiement confirmé !",
+      text: `Ton abonnement est prolongé. Prochaine échéance : ${formatDate(state.next_due_date)}.`,
+      actions: [
+        { label: "Terminer", kind: "primary", onClick: () => payDialog.close() },
+      ],
+    });
     showBanner(`Paiement validé avec succès. Prochaine échéance le ${formatDate(state.next_due_date)}.`, "success");
   }
 
@@ -1712,16 +1795,20 @@
     submitBtn.disabled = true;
     submitBtn.textContent = "Lancement du paiement…";
 
-    try {
-      const res = await api("/api/me/offers/checkout/", { method: "POST", body: payload });
-      if (res.mode === "redirect") {
-        sessionStorage.setItem(PENDING_KEY, JSON.stringify({ paymentId: res.payment_id }));
-        navigate(res.url);
-        return;
-      }
-
+    async function pollOfferPayment(res) {
       showOfferStep("wait");
-      $("#offer-wait-text").textContent = res.instructions || "Valide la demande de paiement sur ton téléphone.";
+      const isRedirect = res.mode === "redirect" && res.url;
+      if (isRedirect) {
+        window.open(res.url, "_blank", "noopener");
+      }
+      renderWaitLoader("offer", "pending", {
+        title: isRedirect ? "Paiement en cours…" : "Validation du paiement en cours…",
+        text: isRedirect
+          ? "Finalise le paiement dans l'onglet sécurisé qui vient de s'ouvrir. Cette fenêtre se mettra à jour automatiquement."
+          : (res.instructions || "Valide la demande de paiement sur ton téléphone."),
+        actions: isRedirect ? [{ label: "Ouvrir la page de paiement", href: res.url, kind: "secondary" }] : [],
+      });
+
       const token = ++offerWaitToken;
       for (let i = 0; i < CONFIG.pushPollMax; i++) {
         if (token !== offerWaitToken) return;
@@ -1732,25 +1819,65 @@
         try { state = await api(`/api/me/payments/${res.payment_id}/`); } catch (_) { continue; }
         if (state.status === "success") {
           await refreshData();
-          renderOfferSuccessCreds(state.credentials || []);
-          showOfferStep("creds");
           showToast("Abonnement activé !", "ok");
+          renderWaitLoader("offer", "success", {
+            title: "Paiement confirmé !",
+            text: "Ton abonnement est activé. Clique ci-dessous pour afficher tes identifiants.",
+            actions: [
+              {
+                label: "Voir mes identifiants",
+                kind: "primary",
+                onClick: () => {
+                  renderOfferSuccessCreds(state.credentials || []);
+                  showOfferStep("creds");
+                },
+              },
+            ],
+          });
           return;
         }
         if (state.status === "failed") {
-          showOfferStep("form");
-          errEl.textContent = "Paiement annulé ou refusé. Tu peux réessayer.";
-          errEl.hidden = false;
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Procéder au paiement";
+          renderWaitLoader("offer", "failed", {
+            title: "Paiement annulé ou refusé",
+            text: "La transaction a été annulée, expirée ou refusée. Aucun montant n'a été validé.",
+            actions: [
+              {
+                label: "Réessayer",
+                kind: "primary",
+                onClick: () => {
+                  showOfferStep("form");
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = "Procéder au paiement";
+                },
+              },
+              { label: "Fermer", kind: "secondary", onClick: () => $("#offer-modal").close() },
+            ],
+          });
           return;
         }
       }
-      showOfferStep("form");
-      errEl.textContent = "La confirmation prend plus de temps. Vérifie l'onglet Paiements dans un instant.";
-      errEl.hidden = false;
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Procéder au paiement";
+      renderWaitLoader("offer", "timeout", {
+        title: "Confirmation en attente",
+        text: "La confirmation prend plus de temps que prévu. Tu peux revérifier ou consulter l'onglet Paiements.",
+        actions: [
+          { label: "Vérifier à nouveau", kind: "primary", onClick: () => pollOfferPayment(res) },
+          {
+            label: "Fermer",
+            kind: "secondary",
+            onClick: () => {
+              $("#offer-modal").close();
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Procéder au paiement";
+            },
+          },
+        ],
+      });
+    }
+
+    try {
+      const res = await api("/api/me/offers/checkout/", { method: "POST", body: payload });
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ paymentId: res.payment_id }));
+      await pollOfferPayment(res);
     } catch (err) {
       errEl.textContent = err.message;
       errEl.hidden = false;

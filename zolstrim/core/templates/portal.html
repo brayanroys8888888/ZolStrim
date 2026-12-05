@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
   <link rel="stylesheet" href="{% static 'portal/fontawesome/css/all.min.css' %}">
-  <link rel="stylesheet" href="{% static 'portal/portal.css' %}?v=20">
+  <link rel="stylesheet" href="{% static 'portal/portal.css' %}?v=21">
 </head>
 <body>
   <header class="top">
@@ -117,7 +117,7 @@
             Rejoins nos premiers abonnés
           </span>
           <h1 tabindex="-1">Films, séries et animés en illimité.</h1>
-          <p class="nf-hero-price">Dès 900 FCFA/mois · Remplacé ou remboursé sous 24h</p>
+          <p class="nf-hero-price">À partir de 1 000 FCFA/mois · Remplacé ou remboursé sous 24h</p>
 
           <form id="hero-email-form" class="nf-email-bar" novalidate>
             <input id="hero-email-input" type="email" autocomplete="email" placeholder="Entre ton adresse e-mail" aria-label="Adresse e-mail">
@@ -834,11 +834,14 @@
         <button id="pay-submit" class="btn primary block" type="submit">Valider et payer</button>
       </form>
 
-      <div id="pay-wait" class="pay-wait-box" hidden>
-        <div class="wait-spinner" aria-hidden="true"></div>
+      <div id="pay-wait" class="pay-wait-box" data-state="pending" hidden>
+        <div id="pay-wait-icon" class="wait-status-wrap" aria-hidden="true">
+          <div class="wait-spinner"></div>
+        </div>
         <h3 id="pay-wait-title">Validation en cours…</h3>
         <p id="pay-wait-text" class="wait" role="status"></p>
         <p id="pay-wait-timer" class="timer"></p>
+        <div id="pay-wait-actions" class="wait-actions" hidden></div>
       </div>
     </div>
   </dialog>
@@ -987,11 +990,14 @@
       </form>
 
       <!-- ÉTAPE 2 : Attente validation paiement -->
-      <div id="offer-wait" class="pay-wait-box" hidden>
-        <div class="wait-spinner" aria-hidden="true"></div>
-        <h3>Validation du paiement en cours…</h3>
+      <div id="offer-wait" class="pay-wait-box" data-state="pending" hidden>
+        <div id="offer-wait-icon" class="wait-status-wrap" aria-hidden="true">
+          <div class="wait-spinner"></div>
+        </div>
+        <h3 id="offer-wait-title">Validation du paiement en cours…</h3>
         <p id="offer-wait-text" class="wait" role="status"></p>
         <p id="offer-wait-timer" class="timer"></p>
+        <div id="offer-wait-actions" class="wait-actions" hidden></div>
       </div>
 
       <!-- ÉTAPE 3 : Paiement confirmé -> Identifiants + PIN profil affichés directement -->
@@ -1219,6 +1225,6 @@
   <!-- CONTENEUR DE TOASTS FLOTTANTS -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="{% static 'portal/portal.js' %}?v=15" defer></script>
+  <script src="{% static 'portal/portal.js' %}?v=16" defer></script>
 </body>
 </html>
