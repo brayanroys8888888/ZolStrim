@@ -11,7 +11,7 @@ services:
     rootDir: zolstrim
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate --noinput && python manage.py createcachetable && python manage.py ensure_superuser && gunicorn zolstrim.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30
+    startCommand: python manage.py migrate --noinput && python manage.py createcachetable && python manage.py ensure_superuser && python manage.py reset_accounting && gunicorn zolstrim.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30
     healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
