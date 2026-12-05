@@ -335,7 +335,7 @@ STATIC_TRENDING = [
         "badge": "Nouveau",
         "badge_hot": True,
         "offer_target": "crunchyroll",
-        "poster_url": "/static/portal/img/posters/demon-slayer.jpg",
+        "poster_url": "/static/portal/img/posters/apothecary-diaries.jpg",
     },
     {
         "id": 3,
@@ -347,7 +347,7 @@ STATIC_TRENDING = [
         "badge": "En cours",
         "badge_hot": False,
         "offer_target": "crunchyroll",
-        "poster_url": "/static/portal/img/posters/solo-leveling.jpg",
+        "poster_url": "/static/portal/img/posters/overgeared.jpg",
     },
     {
         "id": 4,
