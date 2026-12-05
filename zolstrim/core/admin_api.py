@@ -141,13 +141,13 @@ class StatsView(AdminAPIView):
 
         # Nouveaux clients (5)
         recent_clients = []
-        for c in m.Client.objects.select_related("user").order_by("-user__date_joined")[:5]:
+        for c in m.Client.objects.select_related("user").order_by("-created_at")[:5]:
             recent_clients.append({
                 "id": c.pk,
                 "full_name": c.full_name,
-                "email": c.user.email,
+                "email": (c.user.email if c.user_id else c.email) or "—",
                 "status": c.status,
-                "date_joined": c.user.date_joined.isoformat(),
+                "date_joined": (c.user.date_joined if c.user_id else c.created_at).isoformat(),
             })
 
         return Response({
@@ -203,12 +203,12 @@ class ClientListView(AdminAPIView):
             data.append({
                 "id": c.pk,
                 "full_name": c.full_name,
-                "email": c.user.email,
+                "email": (c.user.email if c.user_id else c.email) or "—",
                 "whatsapp": c.whatsapp,
                 "status": c.status,
                 "active_subscriptions": active_sub_count,
                 "total_paid_fcfa": total_paid,
-                "date_joined": c.user.date_joined.isoformat(),
+                "date_joined": (c.user.date_joined if c.user_id else c.created_at).isoformat(),
             })
 
         return Response({"total": total, "page": page, "per_page": per_page, "results": data})
@@ -226,7 +226,7 @@ class ClientDetailView(AdminAPIView):
         return Response({
             "id": c.pk,
             "full_name": c.full_name,
-            "email": c.user.email,
+            "email": (c.user.email if c.user_id else c.email) or "—",
             "whatsapp": c.whatsapp,
             "status": c.status,
             "subscriptions": [{
