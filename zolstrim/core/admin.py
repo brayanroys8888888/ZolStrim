@@ -265,6 +265,25 @@ class SubscriptionAdmin(AuditedAdmin):
     def end_cancelled(self, request, queryset):
         self._end(request, queryset, m.Subscription.Status.CANCELLED, "Annule")
 
+    def _free_profile(self, sub):
+        prof = sub.profile
+        other_live = m.Subscription.objects.filter(
+            profile=prof, status__in=(m.Subscription.Status.ACTIVE, m.Subscription.Status.SUSPENDED)
+        ).exclude(pk=sub.pk).exists()
+        if not other_live:
+            prof.status = m.Profile.Status.FREE
+            prof.device = None
+            prof.save(update_fields=["status", "device"])
+
+    def delete_model(self, request, obj):
+        self._free_profile(obj)
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        for obj in queryset.select_related("profile"):
+            self._free_profile(obj)
+        super().delete_queryset(request, queryset)
+
 
 @admin.register(m.Payment)
 class PaymentAdmin(ReadOnlyAdmin):

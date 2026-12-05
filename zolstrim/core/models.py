@@ -303,7 +303,7 @@ class Payment(models.Model):
 
     client = models.ForeignKey(Client, on_delete=models.PROTECT, related_name="payments", null=True, blank=True)
     subscription = models.ForeignKey(
-        Subscription, on_delete=models.PROTECT, related_name="payments", null=True, blank=True
+        Subscription, on_delete=models.SET_NULL, related_name="payments", null=True, blank=True
     )
     amount_net_fcfa = models.PositiveIntegerField()
     provider_fee_fcfa = models.PositiveIntegerField(default=0)
