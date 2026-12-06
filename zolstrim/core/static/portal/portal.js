@@ -1445,7 +1445,7 @@
         id: paying.id, due: paying.next_due_date, paymentId: result.payment_id,
       }));
       if (result.mode === "redirect" && result.url) {
-        showPayForm("Ce mode de paiement nécessite une confirmation directe sur ton téléphone. Réessaie ou change d'opérateur.");
+        navigate(result.url);
         return;
       }
       await waitForPush(result);
@@ -1872,6 +1872,10 @@
     try {
       const res = await api("/api/me/offers/checkout/", { method: "POST", body: payload });
       sessionStorage.setItem(PENDING_KEY, JSON.stringify({ paymentId: res.payment_id }));
+      if (res.mode === "redirect" && res.url) {
+        navigate(res.url);
+        return;
+      }
       await pollOfferPayment(res);
     } catch (err) {
       errEl.textContent = err.message;

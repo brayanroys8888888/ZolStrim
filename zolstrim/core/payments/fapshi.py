@@ -28,18 +28,21 @@ class Fapshi(Provider):
         return net if rate <= 0 else math.ceil(net / (1 - rate))
 
     def initiate(self, *, payment, client, operator, phone, amount_charge, return_url):
-        payload = {"amount": amount_charge, "phone": phone, "medium": MEDIUMS[operator],
-                   "name": client.full_name, "externalId": f"pay-{payment.pk}",
-                   "message": "Abonnement zolstrim"}
+        payload = {
+            "amount": amount_charge,
+            "redirectUrl": return_url,
+            "userId": str(client.pk),
+            "externalId": f"pay-{payment.pk}",
+            "message": "Abonnement zolstrim",
+        }
         if client.email:
             payload["email"] = client.email
-        status, body = call("POST", f"{settings.FAPSHI_BASE_URL}/direct-pay", headers=self._headers(), json=payload)
-        if status not in (200, 201) or not body.get("transId"):
+        status, body = call("POST", f"{settings.FAPSHI_BASE_URL}/initiate-pay", headers=self._headers(), json=payload)
+        if status not in (200, 201) or not body.get("transId") or not body.get("link"):
             logger.warning("Fapshi : initiation refusee (HTTP %s, %s)", status, body)
             err_msg = str(body.get("message") or "").strip() if isinstance(body, dict) else ""
             raise ProviderError(err_msg or "Le paiement n'a pas pu demarrer. Reessaie dans un instant.")
-        return Initiated(str(body["transId"]), "push", charged=amount_charge,
-                         instructions="Valide la demande de paiement sur ton telephone (code secret).")
+        return Initiated(str(body["transId"]), "redirect", url=str(body["link"]), charged=amount_charge)
 
     def fetch_status(self, provider_reference):
         status, body = call("GET", f"{settings.FAPSHI_BASE_URL}/payment-status/{provider_reference}",
