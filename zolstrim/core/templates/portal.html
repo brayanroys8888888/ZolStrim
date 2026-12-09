@@ -1074,8 +1074,8 @@
 
       <form id="login-form" novalidate>
         <div class="form-group">
-          <label for="username">Numéro WhatsApp</label>
-          <input id="username" name="username" inputmode="tel" autocomplete="username" placeholder="Ex. 670000001" required>
+          <label for="username">Adresse e-mail</label>
+          <input id="username" name="username" type="email" inputmode="email" autocomplete="email" placeholder="alice@exemple.com" required>
         </div>
         <div class="form-group">
           <label for="password">Mot de passe</label>
@@ -1163,20 +1163,6 @@
       </div>
 
       <form id="register-form" novalidate>
-        <div class="two-cols">
-          <div class="form-group">
-            <label for="reg-firstname">Prénom</label>
-            <input id="reg-firstname" type="text" autocomplete="given-name" placeholder="Ex. Alice" required>
-          </div>
-          <div class="form-group">
-            <label for="reg-lastname">Nom</label>
-            <input id="reg-lastname" type="text" autocomplete="family-name" placeholder="Ex. Dupont" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="reg-phone">Numéro de téléphone (WhatsApp)</label>
-          <input id="reg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 670000001" required>
-        </div>
         <div class="form-group">
           <label for="reg-email">Adresse e-mail</label>
           <input id="reg-email" type="email" autocomplete="email" placeholder="alice@exemple.com" required>
@@ -1225,6 +1211,6 @@
   <!-- CONTENEUR DE TOASTS FLOTTANTS -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="{% static 'portal/portal.js' %}?v=19" defer></script>
+  <script src="{% static 'portal/portal.js' %}?v=20" defer></script>
 </body>
 </html>

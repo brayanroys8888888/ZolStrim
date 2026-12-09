@@ -540,14 +540,11 @@
     const submitBtn = $("#register-submit");
     errEl.hidden = true;
 
-    const first_name = $("#reg-firstname").value.trim();
-    const last_name = $("#reg-lastname").value.trim();
-    const phone = $("#reg-phone").value.replace(/\s+/g, "");
     const email = $("#reg-email").value.trim();
     const password = $("#reg-password").value;
 
-    if (!first_name || !last_name || !phone || !email || !password) {
-      errEl.textContent = "Merci de remplir tous les champs.";
+    if (!email || !password) {
+      errEl.textContent = "Merci de remplir ton adresse e-mail et ton mot de passe.";
       errEl.hidden = false;
       return;
     }
@@ -563,7 +560,7 @@
       const { token } = await api("/api/auth/register/", {
         method: "POST",
         auth: false,
-        body: { first_name, last_name, phone, email, password },
+        body: { email, password },
       });
       sessionStorage.setItem(TOKEN_KEY, token);
       $("#register-form").reset();

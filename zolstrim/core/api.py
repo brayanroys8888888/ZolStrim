@@ -59,7 +59,8 @@ class IsActiveClient(BasePermission):
 # ------------------------------------------------------------ Authentification
 
 class LoginSerializer(serializers.Serializer):
-    username = serializers.CharField(max_length=150)
+    username = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    email = serializers.EmailField(max_length=150, required=False, allow_blank=True)
     password = serializers.CharField(max_length=128, trim_whitespace=False)
 
 
@@ -72,12 +73,25 @@ class LoginView(APIView):
     def post(self, request):
         ser = LoginSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
-        username = ser.validated_data["username"]
-        user = authenticate(username=username, password=ser.validated_data["password"])
+        identifier = (ser.validated_data.get("email") or ser.validated_data.get("username") or "").strip()
+        if not identifier:
+            return Response({"detail": "Entre ton adresse e-mail."}, status=400)
+
+        auth_username = identifier
+        if "@" in identifier:
+            matched = (
+                User.objects.filter(Q(email__iexact=identifier) | Q(username__iexact=identifier))
+                .order_by("id")
+                .first()
+            )
+            if matched:
+                auth_username = matched.username
+
+        user = authenticate(username=auth_username, password=ser.validated_data["password"])
         client = getattr(user, "client", None) if user else None
         ok = bool(client and client.status == m.Client.Status.ACTIVE)
         m.AuthEvent.objects.create(
-            client=client, identifier=username[:120], success=ok, ip_address=client_ip(request),
+            client=client, identifier=identifier[:120], success=ok, ip_address=client_ip(request),
             user_agent=request.META.get("HTTP_USER_AGENT", "")[:300])
         if not ok:  # meme message dans tous les cas : on ne dit pas ce qui a echoue
             return Response({"detail": "Identifiants invalides."}, status=401)
@@ -92,11 +106,11 @@ class LogoutView(APIView):
 
 
 class RegisterSerializer(serializers.Serializer):
-    first_name = serializers.CharField(max_length=60)
-    last_name = serializers.CharField(max_length=60)
-    phone = serializers.CharField(max_length=30)
     email = serializers.EmailField(max_length=150)
     password = serializers.CharField(min_length=6, max_length=128, trim_whitespace=False)
+    first_name = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
+    last_name = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
+    phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
 
 
 class RegisterView(APIView):
@@ -109,23 +123,25 @@ class RegisterView(APIView):
         ser = RegisterSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         d = ser.validated_data
-        raw_phone = "".join(ch for ch in d["phone"] if ch.isdigit())
+        email = d["email"].strip().lower()
+
+        if User.objects.filter(Q(email__iexact=email) | Q(username__iexact=email)).exists() or m.Client.objects.filter(
+            email__iexact=email
+        ).exists():
+            return Response({"detail": "Cette adresse e-mail est déjà inscrite. Connecte-toi."}, status=400)
+
+        raw_phone = "".join(ch for ch in (d.get("phone") or "") if ch.isdigit())
         if raw_phone.startswith("237") and len(raw_phone) == 12:
             raw_phone = raw_phone[3:]
-        if len(raw_phone) < 8:
-            return Response({"detail": "Numéro WhatsApp invalide (ex. 670000001)."}, status=400)
+        whatsapp_val = raw_phone if len(raw_phone) >= 8 else f"e-{uuid.uuid4().hex[:16]}"
 
-        if User.objects.filter(username=raw_phone).exists() or m.Client.objects.filter(whatsapp=raw_phone).exists():
-            return Response({"detail": "Ce numéro est déjà inscrit. Connecte-toi avec ton mot de passe."}, status=400)
-
-        first_name = d["first_name"].strip()
-        last_name = d["last_name"].strip()
-        full_name = f"{first_name} {last_name}".strip()
-        email = d["email"].strip().lower()
+        first_name = (d.get("first_name") or "").strip()
+        last_name = (d.get("last_name") or "").strip()
+        full_name = f"{first_name} {last_name}".strip() or email.split("@")[0][:120]
 
         with transaction.atomic():
             user = User.objects.create_user(
-                username=raw_phone,
+                username=email[:150],
                 email=email,
                 password=d["password"],
                 first_name=first_name[:30],
@@ -134,14 +150,14 @@ class RegisterView(APIView):
             client = m.Client.objects.create(
                 user=user,
                 full_name=full_name,
-                whatsapp=raw_phone,
+                whatsapp=whatsapp_val,
                 email=email,
                 phone_verified=False,
                 status=m.Client.Status.ACTIVE,
             )
             token = Token.objects.create(user=user)
             m.AuthEvent.objects.create(
-                client=client, identifier=raw_phone[:120], success=True,
+                client=client, identifier=email[:120], success=True,
                 ip_address=client_ip(request),
                 user_agent=request.META.get("HTTP_USER_AGENT", "")[:300],
             )
